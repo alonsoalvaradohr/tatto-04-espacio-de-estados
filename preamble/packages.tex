@@ -1,0 +1,69 @@
+% =============================================================================
+% TATTO-04 — MODULAR PREAMBLE: PACKAGES
+% Classification: Control Systems Formal Dossier & Vector Synthesis
+% Engine: LuaLaTeX (TeX Live 2025/2026)
+% =============================================================================
+
+% --- Core Mathematical Foundations ---
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{mathtools}
+\usepackage{bm}
+
+% --- Microtypography & Layout ---
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{pdflscape}
+\usepackage{float}
+
+% --- Units & Symbols (IEEE / SI Compliant) ---
+\usepackage{siunitx}
+\sisetup{
+    detect-all,
+    per-mode = symbol,
+    tight-spacing = true,
+    output-decimal-marker = {.}
+}
+
+% --- Tabular Engineering Layouts ---
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{longtable}
+
+% --- Color Definitions & Management (Monochrome Publication Standard) ---
+\usepackage{xcolor}
+
+% --- Core PGF / TikZ Graphics Engine ---
+\usepackage{tikz}
+\usetikzlibrary{
+    babel,
+    calc,
+    arrows.meta,
+    positioning,
+    backgrounds,
+    intersections,
+    fit
+}
+
+% --- Modular Standalone Document Integration ---
+\makeatletter
+\@ifclassloaded{standalone}{}{%
+    \usepackage{standalone}%
+}
+\makeatother
+
+% --- Theorem Environments (Spanish Technical Monograph Style) ---
+\makeatletter
+\@ifclassloaded{standalone}{}{%
+    \theoremstyle{plain}
+    \newtheorem{theorem}{Teorema}[chapter]
+    \newtheorem{lemma}{Lema}[chapter]
+    \newtheorem{corollary}{Corolario}[chapter]
+    \theoremstyle{definition}
+    \newtheorem{definition}{Definición}[chapter]
+    \theoremstyle{remark}
+    \newtheorem{remark}{Observación}[chapter]
+    \renewcommand{\proofname}{Demostración}
+}
+\makeatother

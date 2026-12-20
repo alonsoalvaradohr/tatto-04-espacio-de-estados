@@ -1,0 +1,357 @@
+\documentclass[border=10pt]{standalone}
+% =============================================================================
+% TATTO-04 — FIGURA MAESTRA VECTORIAL UNIVERSAL (STANDALONE)
+% Diagrama Universal de Espacio de Estados (MIMO / SISO)
+% Control por Realimentación de Estados + Observador de Luenberger (D != 0)
+% Estándar: 100% Monocromático | 100% Ortogonal Manhattan | Capas PGF
+% Motor: LuaLaTeX (TeX Live 2025/2026)
+% =============================================================================
+
+\usepackage[spanish,es-tabla]{babel}
+
+% Resolve preamble paths whether compiled from figures/tikz/ or project root
+\IfFileExists{preamble/packages.tex}{%
+    \input{preamble/packages.tex}%
+    \input{preamble/tikz_styles.tex}%
+    \input{preamble/macros.tex}%
+}{%
+    \input{../../preamble/packages.tex}%
+    \input{../../preamble/tikz_styles.tex}%
+    \input{../../preamble/macros.tex}%
+}
+
+% (\hbridge and \vbridge are provided by preamble/tikz_styles.tex)
+
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm, >=Latex]
+
+    % =========================================================================
+    % CAPA CHASSIS: MARCO EXTERIOR Y RETÍCULA DOCUMENTAL
+    % =========================================================================
+    \begin{pgfonlayer}{chassis}
+        \draw[ss_chassis] (0.0, -10.02) rectangle (28.0, 8.20);
+        \fill[FillHeader] (0.0, 7.35) rectangle (28.0, 8.20);
+        \draw[InkBlack, line width=0.85pt] (0.0, 7.35) -- (28.0, 7.35);
+    \end{pgfonlayer}
+
+    % =========================================================================
+    % CAPA FOREGROUND: ENCABEZADO DEL PLANO
+    % =========================================================================
+    \begin{pgfonlayer}{foreground}
+        \node[anchor=west, font=\small\sffamily\bfseries\color{InkBlack}] at (0.40, 7.78)
+            {DIAGRAMA UNIVERSAL DE ESPACIO DE ESTADOS (MIMO\,/\,SISO) --- CONTROL CON OBSERVADOR DE LUENBERGER};
+        \node[anchor=east, font=\scriptsize\sffamily\bfseries\color{InkDark}] at (27.60, 7.78)
+            {TATTO-04 \;\textbar\; 100\% SIMBÓLICO \;\textbar\; CASO GENERAL $\mD \neq \vzero$};
+    \end{pgfonlayer}
+
+    % =========================================================================
+    % FRANJA SUPERIOR: ECUACIONES CANÓNICAS Y REDUCCIONES
+    % =========================================================================
+    \begin{pgfonlayer}{background}
+        \draw[ss_panel] (0.35, 5.45) rectangle (9.35, 7.05);
+        \draw[ss_panel] (9.60, 5.45) rectangle (18.70, 7.05);
+        \draw[ss_panel] (18.95, 5.45) rectangle (27.65, 7.05);
+    \end{pgfonlayer}
+
+    \begin{pgfonlayer}{foreground}
+        \node[ss_panel_head, anchor=north west, minimum width=9.00cm] at (0.35, 7.05)
+            {1. REPRESENTACIÓN EN TIEMPO CONTINUO Y DISCRETO (ZOH)};
+        \node[ss_eq, anchor=west] at (0.50, 6.08) {%
+            $\vxdot(t) = \mA\vx(t) + \mB\vu(t), \quad \vy(t) = \mC\vx(t) + \mD\vu(t)$\\[3pt]
+            $\vx[k\!+\!1] = \mPhi\vx[k] + \mGamma\vu[k], \quad \mPhi = e^{\mA T_s},\;\; \mGamma = \bigl(\!\int_0^{T_s}\! e^{\mA\tau}\,d\tau\bigr)\mB$%
+        };
+
+        \node[ss_panel_head, anchor=north west, minimum width=9.10cm] at (9.60, 7.05)
+            {2. MATRIZ DE TRANSFERENCIA Y SOLUCIÓN TEMPORAL};
+        \node[ss_eq, anchor=west] at (9.75, 6.08) {%
+            $\mG(s) = \mC(s\mI_n - \mA)^{-1}\mB + \mD, \quad \Delta(s) = \detop(s\mI_n - \mA)$\\[3pt]
+            $\vx(t) = e^{\mA(t-t_0)}\vx(t_0) + \!\int_{t_0}^{t}\! e^{\mA(t-\tau)}\mB\vu(\tau)\,d\tau$%
+        };
+
+        \node[ss_panel_head, anchor=north west, minimum width=8.70cm] at (18.95, 7.05)
+            {3. LEY DE CONTROL, INNOVACIÓN Y ERROR DE ESTIMACIÓN};
+        \node[ss_eq, anchor=west] at (19.10, 6.08) {%
+            $\vu(t) = \mN\vr(t) - \mK\vxhat(t), \quad \vxtilde(t) = \vx(t) - \vxhat(t)$\\[3pt]
+            $\vey(t) = \vy(t) - \vyhat(t) = \mC\vxtilde(t) \;\;(\text{cancela }\mD\vu)$%
+        };
+    \end{pgfonlayer}
+
+    % =========================================================================
+    % CAPA BACKGROUND: FRONTERAS DISCONTINUAS DE DOMINIO FUNCIONAL
+    % =========================================================================
+    \begin{pgfonlayer}{background}
+        % Ley de Control
+        \draw[ss_domain_alt] (1.48, -1.62) rectangle (6.05, 3.12);
+        % Planta Física
+        \draw[ss_domain] (9.25, -0.22) rectangle (25.25, 4.88);
+        % Observador de Luenberger
+        \draw[ss_domain] (9.25, -6.78) rectangle (27.15, -1.38);
+        % Panel de Leyenda y Casos Particulares
+        \draw[ss_panel] (0.35, -6.78) rectangle (6.05, -2.02);
+    \end{pgfonlayer}
+
+    % =========================================================================
+    % CAPA MAIN: NODOS Y BLOQUES DEL SISTEMA (CONTROL + PLANTA + OBSERVADOR)
+    % =========================================================================
+
+    % --- A. LEY DE CONTROL ---
+    \node[ss_block] (Nblk) at (2.65, 2.15) {$\mN$};
+    \node[ss_sum]   (sumU) at (5.15, 2.15) {$\Sigma$};
+    \node[ss_gain_tri] (Kblk) at (5.15, -0.82) {$\mK$};
+
+    % --- B. PLANTA FÍSICA (A, B, C, D) ---
+    \node[ss_block]      (Dp)    at (17.30, 4.02) {$\mD$};
+    \node[ss_block]      (Bp)    at (11.75, 2.15) {$\mB$};
+    \node[ss_sum]        (sumXp) at (14.30, 2.15) {$\Sigma$};
+    \node[ss_integrator] (IntP)  at (17.30, 2.15) {$\displaystyle\int\!dt$\\[1pt]{\scriptsize$\equiv\frac{1}{s}\mI_n$}};
+    \node[ss_block]      (Cp)    at (21.70, 2.15) {$\mC$};
+    \node[ss_sum]        (sumYp) at (24.30, 2.15) {$\Sigma$};
+    \node[ss_block, minimum height=0.88cm] (Ap) at (17.30, 0.45) {$\mA$};
+
+    % --- C. OBSERVADOR DE LUENBERGER (CON CANCELACIÓN DE FEEDTHROUGH D) ---
+    \node[ss_block, minimum height=0.84cm] (Aobs)    at (17.30, -2.05) {$\mA$};
+    \node[ss_block, minimum height=0.92cm] (Bobs)    at (11.75, -3.48) {$\mB$};
+    \node[ss_sum]                          (sumXobs) at (14.30, -3.48) {$\Sigma$};
+    \node[ss_integrator, minimum height=1.20cm] (IntObs) at (17.30, -3.48) {$\displaystyle\int\!dt$\\[1pt]{\scriptsize$\equiv\frac{1}{s}\mI_n$}};
+    \node[ss_block, minimum height=0.92cm] (Cobs)    at (21.70, -3.48) {$\mC$};
+    \node[ss_sum]                          (sumYobs) at (24.30, -3.48) {$\Sigma$};
+    \node[ss_sum]                          (sumEy)   at (26.20, -3.48) {$\Sigma$};
+    \node[ss_block, minimum height=0.84cm] (Dobs)    at (17.30, -4.85) {$\mD$};
+    \node[ss_gain_tri, minimum height=0.84cm] (Lblk) at (17.30, -6.02) {$\mL$};
+
+    % =========================================================================
+    % CAPA MAIN: CONEXIONES 100% ORTOGONALES MANHATTAN
+    % =========================================================================
+
+    % --- Coordenadas clave de bifurcación (taps) ---
+    \coordinate (rIn)      at (0.45,  2.15);
+    \coordinate (tapU)     at (7.35,  2.15);
+    \coordinate (tapUD)    at (10.05, 2.15);
+    \coordinate (tapXp)    at (19.65, 2.15);
+    \coordinate (tapY)     at (26.20, 2.15);
+    \coordinate (yOut)     at (27.60, 2.15);
+    \coordinate (tapUobs)  at (10.05, -3.48);
+    \coordinate (tapXhat)  at (19.65, -3.48);
+    \coordinate (tapXhatA) at (19.65, -2.05);
+
+    % --- 1. Cadena directa de control y planta ---
+    \draw[ss_bus] (rIn) -- (Nblk.west);
+    \draw[ss_bus] (Nblk.east) -- (sumU.west);
+    \draw[ss_bus] (sumU.east) -- (Bp.west);
+    \draw[ss_bus] (Bp.east) -- (sumXp.west);
+    \draw[ss_bus] (sumXp.east) -- (IntP.west);
+    \draw[ss_bus] (IntP.east) -- (Cp.west);
+    \draw[ss_bus] (Cp.east) -- (sumYp.west);
+    \draw[ss_bus] (sumYp.east) -- (yOut);
+
+    % --- 2. Rama directa D de la planta (D != 0) ---
+    \draw[ss_bus] (tapUD) |- (Dp.west);
+    \draw[ss_bus] (Dp.east) -| (sumYp.north);
+
+    % --- 3. Realimentación interna A de la planta ---
+    \draw[ss_bus] (tapXp) |- (Ap.east);
+    \draw[ss_bus] (Ap.west) -| (sumXp.south);
+
+    % --- 4. Inyección de u(t) y y(t) hacia el observador ---
+    \draw[ss_bus] (tapU) |- (Bobs.west);
+    \draw[ss_bus] (tapY) -- (sumEy.north);
+
+    % --- 5. Cadena interna del observador ---
+    \draw[ss_bus] (Bobs.east) -- (sumXobs.west);
+    \draw[ss_bus] (sumXobs.east) -- (IntObs.west);
+    \draw[ss_bus] (IntObs.east) -- (Cobs.west);
+    \draw[ss_bus] (Cobs.east) -- (sumYobs.west);
+    \draw[ss_bus] (sumYobs.east) -- (sumEy.west);
+
+    % --- 6. Realimentación interna A del observador (superior) ---
+    \draw[ss_bus_plain] (tapXhat) -- (tapXhatA);
+    \draw[ss_bus] (tapXhatA) -- (Aobs.east);
+    \draw[ss_bus] (Aobs.west) -| (sumXobs.north);
+
+    % --- 7. Rama de cancelación de transmisión directa D del observador ---
+    \draw[ss_bus] (tapUobs) |- (Dobs.west);
+    \draw[ss_bus] (Dobs.east) -| (sumYobs.south);
+
+    % --- 8. Lazo de innovación e_y -> L -> sumXobs ---
+    \draw[ss_bus] (sumEy.south) |- (Lblk.east);
+    \draw[ss_bus] (Lblk.west) -| (sumXobs.south);
+
+    % --- 9. Retorno de estado estimado x_hat -> K -> sumU ---
+    \draw[ss_bus] (tapXhatA) -- (19.65, -0.82) -- (Kblk.east);
+    \draw[ss_bus] (Kblk.north) -- (sumU.south);
+
+    % =========================================================================
+    % CAPA FOREGROUND: PUENTES, NODOS DE BIFURCACIÓN, SIGNOS Y ETIQUETAS
+    % =========================================================================
+    \begin{pgfonlayer}{foreground}
+        % --- Cruces ortogonales con puente semicircular integrado al fondo (cero parche) ---
+        % Cruce 1: bus x_hat horizontal (y=-0.82) cruza bus u vertical (x=7.35) sobre fondo blanco
+        \hbridge[FillBlock]{7.35}{-0.82}{0.16}
+        % Cruce 2: retorno L*e_y vertical (x=14.30) cruza bus D*u horizontal (y=-4.85) sobre FillLight
+        \vbridge[FillLight]{14.30}{-4.85}{0.16}
+
+        % --- Puntos sólidos de derivación (taps) ---
+        \node[ss_tap] at (tapU)     {};
+        \node[ss_tap] at (tapUD)    {};
+        \node[ss_tap] at (tapXp)    {};
+        \node[ss_tap] at (tapY)     {};
+        \node[ss_tap] at (tapUobs)  {};
+        \node[ss_tap] at (tapXhat)  {};
+        \node[ss_tap] at (tapXhatA) {};
+
+        % --- Etiquetas de frontera de dominios ---
+        \node[ss_domain_tag, anchor=center] at (3.76, 3.12) {LEY DE CONTROL};
+        \node[ss_domain_tag, anchor=center] at (12.60, 4.88) {PLANTA FÍSICA LTI \;\;$(\mA,\,\mB,\,\mC,\,\mD)$};
+        \node[ss_domain_tag, anchor=center] at (13.35, -1.38) {OBSERVADOR DE LUENBERGER \;\;$(\mA,\,\mB,\,\mC,\,\mD,\,\mL)$};
+
+        % --- Signos explícitos en todos los sumadores ---
+        % sumU
+        \node[ss_sign, anchor=south east] at (4.80, 2.24) {$+$};
+        \node[ss_sign, anchor=north west] at (5.25, 1.78) {$-$};
+        % sumXp
+        \node[ss_sign, anchor=south east] at (13.95, 2.24) {$+$};
+        \node[ss_sign, anchor=north east] at (14.20, 1.78) {$+$};
+        % sumYp
+        \node[ss_sign, anchor=south east] at (23.95, 2.24) {$+$};
+        \node[ss_sign, anchor=south west] at (24.40, 2.52) {$+$};
+        % sumXobs
+        \node[ss_sign, anchor=south east] at (13.95, -3.39) {$+$};
+        \node[ss_sign, anchor=south west] at (14.40, -3.11) {$+$};
+        \node[ss_sign, anchor=north west] at (14.40, -3.85) {$+$};
+        % sumYobs
+        \node[ss_sign, anchor=south east] at (23.95, -3.39) {$+$};
+        \node[ss_sign, anchor=north west] at (24.40, -3.85) {$+$};
+        % sumEy
+        \node[ss_sign, anchor=south west] at (26.30, -3.11) {$+$};
+        \node[ss_sign, anchor=south east] at (25.85, -3.39) {$-$};
+
+        % --- Etiquetas de señales (Planta y Control) ---
+        \node[ss_sig, anchor=south] at (0.96, 2.26) {$\vr(t)$};
+        \node[ss_dim, anchor=north] at (0.96, 2.04) {$\in\Rp$};
+
+        \node[ss_sig, anchor=south] at (4.05, 2.26) {$\mN\vr(t)$};
+
+        \node[ss_sig, anchor=south] at (6.70, 2.26) {$\vu(t)$};
+        \node[ss_dim, anchor=north] at (6.70, 2.04) {$\in\Rm$};
+
+        \node[ss_sig, anchor=south] at (13.15, 2.26) {$\mB\vu$};
+        \node[ss_sig, anchor=south] at (15.52, 2.26) {$\vxdot(t)$};
+        \node[ss_sig, anchor=south] at (18.92, 2.26) {$\vx(t)$};
+        \node[ss_dim, anchor=north] at (18.92, 2.04) {$\in\Rn$};
+        \node[ss_sig, anchor=south] at (23.16, 2.26) {$\mC\vx$};
+
+        \node[ss_sig, anchor=south] at (27.00, 2.26) {$\vy(t)$};
+        \node[ss_dim, anchor=north] at (27.00, 2.04) {$\in\Rp$};
+
+        % Rama D planta
+        \node[ss_sig, anchor=south] at (21.10, 4.13) {$\mD\vu(t)$};
+        \node[ss_dim, anchor=north] at (21.10, 3.89) {$(\text{omitir si }\mD=\vzero)$};
+
+        % Rama A planta
+        \node[ss_sig, anchor=north] at (15.55, 0.34) {$\mA\vx$};
+
+        % Señal de retorno -K xhat
+        \node[ss_sig, anchor=east] at (5.00, 0.62) {$\mK\vxhat(t)$};
+
+        % Anotación dentro de LEY DE CONTROL
+        \node[ss_note, anchor=center, fill=FillBlock, draw=RuleGray, line width=0.4pt, inner xsep=3pt, inner ysep=2.5pt]
+            at (3.00, -0.82) {$\vu = \mN\vr - \mK\vxhat$\\[1pt]{\scriptsize Si $\vx$ medible: $\vxhat \equiv \vx$}};
+
+        % --- Etiquetas de señales (Observador) ---
+        \node[ss_sig, anchor=east] at (7.20, -1.78) {$\vu(t)$};
+        \node[ss_sig, anchor=south] at (13.15, -3.37) {$\mB\vu$};
+        \node[ss_sig, anchor=south] at (15.52, -3.37) {$\vxhatdot(t)$};
+        \node[ss_sig, anchor=south] at (18.92, -3.37) {$\vxhat(t)$};
+        \node[ss_dim, anchor=north] at (18.92, -3.59) {$\in\Rn$};
+        \node[ss_sig, anchor=south] at (23.16, -3.37) {$\mC\vxhat$};
+        \node[ss_sig, anchor=south] at (25.24, -3.37) {$\vyhat(t)$};
+
+        % Bus superior x_hat hacia K (centrado sobre el bus, libre de bordes)
+        \node[ss_sig, anchor=center, fill=FillBlock, inner xsep=4pt, inner ysep=1.5pt] at (13.50, -0.82)
+            {Estado estimado $\vxhat(t) \in \Rn$};
+
+        % Rama A observador
+        \node[ss_sig, anchor=south] at (15.55, -1.94) {$\mA\vxhat$};
+
+        % Rama D observador
+        \node[ss_sig, anchor=south] at (21.30, -4.74) {$\mD\vu(t)$};
+
+        % Señal y(t) entrando al observador
+        \node[ss_sig, anchor=west] at (26.32, -0.82) {$\vy(t)$};
+
+        % Innovación y ganancia L
+        \node[ss_sig, anchor=south] at (22.05, -5.91) {$\vey(t) = \vy(t) - \vyhat(t) = \mC\vxtilde(t)$};
+        \node[ss_sig, anchor=south] at (15.50, -5.91) {$\mL\vey$};
+
+        % --- Panel de Leyenda y Casos Particulares (izquierda inferior) ---
+        \node[ss_panel_head, anchor=north west, minimum width=5.70cm] at (0.35, -2.02)
+            {LEYENDA Y CASOS LÍMITE};
+        \draw[ss_bus] (0.58, -2.85) -- (1.42, -2.85);
+        \node[ss_note, anchor=west] at (1.58, -2.85) {Bus vectorial ($\Rn, \Rm, \Rp$)};
+        \node[ss_tap] at (1.00, -3.33) {};
+        \node[ss_note, anchor=west] at (1.58, -3.33) {Nodo de bifurcación / tap};
+        \draw[ss_wire_plain, InkBlack, line width=0.8pt] (1.00, -4.04) -- (1.00, -3.60);
+        \draw[ss_wire_plain, InkBlack, line width=0.8pt] (0.58, -3.82) -- (1.42, -3.82);
+        \hbridge[FillPanel]{1.00}{-3.82}{0.13}
+        \node[ss_note, anchor=west] at (1.58, -3.82) {Cruce ortogonal sin unión};
+        \draw[ss_domain, dash pattern=on 3pt off 2pt] (0.60, -4.44) rectangle (1.40, -4.20);
+        \node[ss_note, anchor=west] at (1.58, -4.32) {Frontera de dominio funcional};
+
+        \draw[RuleGray, line width=0.5pt] (0.55, -4.66) -- (5.85, -4.66);
+        \node[ss_note, anchor=north west] at (0.55, -4.76) {%
+            \textbf{Reducciones canónicas:}\\[2pt]
+            $\bullet$ \textbf{SISO:} $n \ge 1,\;\; m = p = 1$.\\[1.5pt]
+            $\bullet$ \textbf{Estrict. propio:} $\mD = \vzero$ (sin ramas $\mD$).\\[1.5pt]
+            $\bullet$ \textbf{Estado completo:} $\vxhat \equiv \vx$ (sin obs.).\\[1.5pt]
+            $\bullet$ \textbf{Lazo abierto:} $\mK = \vzero,\;\; \mN = \mI_m$.%
+        };
+    \end{pgfonlayer}
+
+    % =========================================================================
+    % FRANJA INFERIOR: DIMENSIONES, PRINCIPIO DE SEPARACIÓN Y CRITERIOS
+    % =========================================================================
+    \begin{pgfonlayer}{background}
+        \draw[ss_panel] (0.35, -9.75) rectangle (7.95, -7.12);
+        \draw[ss_panel] (8.20, -9.75) rectangle (18.45, -7.12);
+        \draw[ss_panel] (18.70, -9.75) rectangle (27.65, -7.12);
+    \end{pgfonlayer}
+
+    \begin{pgfonlayer}{foreground}
+        % Panel A: Dimensiones y Matrices
+        \node[ss_panel_head, anchor=north west, minimum width=7.60cm] at (0.35, -7.12)
+            {4. DIMENSIONES PARAMÉTRICAS $(n,\,m,\,p)$};
+        \node[ss_eq, anchor=north west] at (0.50, -7.65) {%
+            $\vx,\vxhat,\vxtilde \in \Rn,\quad \vu \in \Rm,\quad \vy,\vyhat,\vr,\vey \in \Rp$\\[3pt]
+            $\mA \in \Rnn,\quad \mB \in \Rnm,\quad \mC \in \Rpn,\quad \mD \in \Rpm$\\[3pt]
+            $\mK \in \Rmn,\quad \mL \in \Rnp,\quad \mN \in \Rmp\;(m=p)$\\[3pt]
+            {\scriptsize\textit{Similitud} $\vz=\mT\vx$: $(\mT\mA\mT^{-1},\mT\mB,\mC\mT^{-1},\mD)$ preserva $\mG(s)$}%
+        };
+
+        % Panel B: Principio de Separación y Prefiltro Exacto
+        \node[ss_panel_head, anchor=north west, minimum width=10.25cm] at (8.20, -7.12)
+            {5. MATRIZ AUMENTADA, PRINCIPIO DE SEPARACIÓN Y PREFILTRO $\mN$};
+        \node[ss_eq, anchor=north west] at (8.34, -7.62) {%
+            $\begin{bmatrix}\vxdot\\\vxtildedot\end{bmatrix} =
+             \begin{bmatrix}\mA-\mB\mK & \mB\mK\\\vzero & \mA-\mL\mC\end{bmatrix}
+             \begin{bmatrix}\vx\\\vxtilde\end{bmatrix} +
+             \begin{bmatrix}\mB\mN\\\vzero\end{bmatrix}\vr(t)$%
+        };
+        \node[ss_eq, anchor=north west] at (8.34, -8.62) {%
+            $\spec(\mAaug) = \spec(\mA-\mB\mK) \cup \spec(\mA-\mL\mC)$\\[2pt]
+            $\mN = \bigl[\mD - (\mC-\mD\mK)(\mA-\mB\mK)^{-1}\mB\bigr]^{-1}\;${\scriptsize ($\mAcl$ Hurw., $\detop\mP(0)\neq 0$)}%
+        };
+
+        % Panel C: Criterios Estructurales
+        \node[ss_panel_head, anchor=north west, minimum width=8.95cm] at (18.70, -7.12)
+            {6. CONTROLABILIDAD, OBSERVABILIDAD Y GRAMIANOS};
+        \node[ss_eq, font=\scriptsize\color{InkBlack}, anchor=north west] at (18.85, -7.60) {%
+            \textbf{Kalman:}\; $\rankop(\calC)=n,\;\; \calC=[\mB\;\mA\mB\;\cdots\;\mA^{n-1}\mB]$\\[1.8pt]
+            \phantom{\textbf{Kalman:}}\; $\rankop(\calO)=n,\;\; \calO=[\mC^\tr\;(\mC\mA)^\tr\;\cdots\;(\mC\mA^{n-1})^\tr]^\tr$\\[1.8pt]
+            \textbf{PBH:}\; $\rankop[\lambda\mI_n-\mA\;\;\mB]=n,\;\; \rankop\!\left[\begin{smallmatrix}\lambda\mI_n-\mA\\\mC\end{smallmatrix}\right]=n\;\forall\lambda\in\spec(\mA)$\\[1.8pt]
+            \textbf{Lyapunov ($\mA$ Hurwitz):}\; $\mA\mWc+\mWc\mA^\tr+\mB\mB^\tr=\vzero$\\[1.2pt]
+            \phantom{\textbf{Lyapunov ($\mA$ Hurwitz):}}\; $\mA^\tr\mWo+\mWo\mA+\mC^\tr\mC=\vzero$%
+        };
+    \end{pgfonlayer}
+
+\end{tikzpicture}
+\end{document}

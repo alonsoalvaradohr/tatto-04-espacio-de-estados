@@ -1,0 +1,240 @@
+\documentclass[border=0pt]{standalone}
+% =============================================================================
+% TATTO-04C (MAX-FONT) — ANTEBRAZO IZQUIERDO (DIAGRAMA FINE-LINE PURO)
+% Espacio de Estados MIMO + Observador de Luenberger (caso general D != 0)
+% MediaBox 1:1 identico al Proyecto 01: (-2.5,-1.5) rectangle (51,30)
+% 100% tinta negra pura (0 G / 0 g) | fondo transparente | 0 prosa / 0 marcos
+% =============================================================================
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc}
+
+\newcommand{\blktxt}[1]{\scalebox{1.60}{\LARGE\bfseries\boldmath $#1$}}
+\newcommand{\inttxt}{\scalebox{1.32}{\Large\bfseries\boldmath $\displaystyle\int\!dt$}}
+\newcommand{\sumtxt}{\scalebox{1.46}{\LARGE\bfseries $\Sigma$}}
+
+\tikzset{
+    ss_wire/.style={
+        draw=black, line width=1.55pt, line cap=round, line join=round,
+        -{Latex[length=3.5mm,width=2.3mm]}
+    },
+    ss_wire_plain/.style={
+        draw=black, line width=1.55pt, line cap=round, line join=round
+    },
+    ss_block/.style={
+        draw=black, line width=1.75pt, rectangle,
+        minimum width=2.12cm, minimum height=1.22cm,
+        inner sep=0pt, text=black, align=center
+    },
+    ss_block_sm/.style={
+        draw=black, line width=1.75pt, rectangle,
+        minimum width=2.12cm, minimum height=1.08cm,
+        inner sep=0pt, text=black, align=center
+    },
+    ss_block_med/.style={
+        draw=black, line width=1.75pt, rectangle,
+        minimum width=2.12cm, minimum height=1.14cm,
+        inner sep=0pt, text=black, align=center
+    },
+    ss_integrator/.style={
+        draw=black, line width=1.75pt, rectangle,
+        minimum width=2.66cm, minimum height=1.84cm,
+        inner sep=0pt, text=black, align=center
+    },
+    ss_sum/.style={
+        draw=black, line width=1.75pt, circle,
+        minimum size=1.40cm, inner sep=0pt, text=black
+    },
+    ss_sig/.style={
+        font=\LARGE\bfseries\boldmath, scale=1.64, text=black, inner sep=1.2pt
+    },
+    ss_sign/.style={
+        font=\Large\bfseries, scale=1.42, text=black, inner sep=0.4pt
+    }
+}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm]
+
+    % =========================================================================
+    % 1. NODOS Y BLOQUES (TIPOGRAFIA MAXIMA SIN COLISIONES)
+    % =========================================================================
+
+    % --- A. Ley de control ---
+    \node[ss_block]     (Nblk) at ( 2.65, 11.24) {\blktxt{\mathbf{N}}};
+    \node[ss_sum]       (sumU) at ( 7.90, 11.24) {\sumtxt};
+    \node[ss_block]     (Kblk) at ( 7.90,  7.72) {\blktxt{\mathbf{K}}};
+
+    % --- B. Planta fisica LTI (carril superior) ---
+    \node[ss_block_med]  (Dp)    at (28.10, 13.34) {\blktxt{\mathbf{D}}};
+    \node[ss_block]      (Bp)    at (17.65, 11.24) {\blktxt{\mathbf{B}}};
+    \node[ss_sum]        (sumXp) at (22.95, 11.24) {\sumtxt};
+    \node[ss_integrator] (IntP)  at (28.10, 11.24) {\inttxt};
+    \node[ss_block]      (Cp)    at (35.80, 11.24) {\blktxt{\mathbf{C}}};
+    \node[ss_sum]        (sumYp) at (41.05, 11.24) {\sumtxt};
+    \node[ss_block_med]  (Ap)    at (28.10,  9.06) {\blktxt{\mathbf{A}}};
+
+    % --- C. Observador de Luenberger con cancelacion exacta de D*u ---
+    \node[ss_block_sm]   (Aobs)    at (28.10, 6.14) {\blktxt{\mathbf{A}}};
+    \node[ss_block]      (Bobs)    at (17.65, 4.22) {\blktxt{\mathbf{B}}};
+    \node[ss_sum]        (sumXobs) at (22.95, 4.22) {\sumtxt};
+    \node[ss_integrator] (IntObs)  at (28.10, 4.22) {\inttxt};
+    \node[ss_block]      (Cobs)    at (35.80, 4.22) {\blktxt{\mathbf{C}}};
+    \node[ss_sum]        (sumYobs) at (41.05, 4.22) {\sumtxt};
+    \node[ss_sum]        (sumEy)   at (46.15, 4.22) {\sumtxt};
+    \node[ss_block_sm]   (Dobs)    at (28.10, 2.16) {\blktxt{\mathbf{D}}};
+    \node[ss_block_sm]   (Lblk)    at (28.10, 0.56) {\blktxt{\mathbf{L}}};
+
+    % =========================================================================
+    % 2. COORDENADAS DE BIFURCACION (TAPS) Y TERMINALES
+    % =========================================================================
+    \coordinate (rIn)      at (-1.60, 11.24);
+    \coordinate (tapU)     at (12.15, 11.24);
+    \coordinate (tapUD)    at (14.55, 11.24);
+    \coordinate (tapXp)    at (32.45, 11.24);
+    \coordinate (tapY)     at (46.15, 11.24);
+    \coordinate (yOut)     at (50.40, 11.24);
+    \coordinate (tapUobs)  at (14.55,  4.22);
+    \coordinate (tapXhat)  at (32.45,  4.22);
+    \coordinate (tapXhatA) at (32.45,  6.14);
+
+    % =========================================================================
+    % 3. RUTEO ORTOGONAL MANHATTAN (PUENTES PUROS SIN MASCARA BLANCA)
+    % =========================================================================
+
+    % --- Cadena directa: control y planta ---
+    \draw[ss_wire] (rIn)        -- (Nblk.west);
+    \draw[ss_wire] (Nblk.east)  -- (sumU.west);
+    \draw[ss_wire] (sumU.east)  -- (Bp.west);
+    \draw[ss_wire] (Bp.east)    -- (sumXp.west);
+    \draw[ss_wire] (sumXp.east) -- (IntP.west);
+    \draw[ss_wire] (IntP.east)  -- (Cp.west);
+    \draw[ss_wire] (Cp.east)    -- (sumYp.west);
+    \draw[ss_wire] (sumYp.east) -- (yOut);
+
+    % --- Rama de transmision directa D de la planta ---
+    \draw[ss_wire] (tapUD)   |- (Dp.west);
+    \draw[ss_wire] (Dp.east) -| (sumYp.north);
+
+    % --- Realimentacion interna A de la planta ---
+    \draw[ss_wire] (tapXp)   |- (Ap.east);
+    \draw[ss_wire] (Ap.west) -| (sumXp.south);
+
+    % --- Inyeccion de u(t) y y(t) hacia el observador ---
+    \draw[ss_wire] (tapU) |- (Bobs.west);
+    \draw[ss_wire] (tapY) -- (sumEy.north);
+
+    % --- Cadena directa del observador ---
+    \draw[ss_wire] (Bobs.east)    -- (sumXobs.west);
+    \draw[ss_wire] (sumXobs.east) -- (IntObs.west);
+    \draw[ss_wire] (IntObs.east)  -- (Cobs.west);
+    \draw[ss_wire] (Cobs.east)    -- (sumYobs.west);
+    \draw[ss_wire] (sumYobs.east) -- (sumEy.west);
+
+    % --- Realimentacion interna A del observador ---
+    \draw[ss_wire_plain] (tapXhat) -- (tapXhatA);
+    \draw[ss_wire] (tapXhatA)  -- (Aobs.east);
+    \draw[ss_wire] (Aobs.west) -| (sumXobs.north);
+
+    % --- Rama de cancelacion exacta de D*u en el observador ---
+    \draw[ss_wire] (tapUobs)   |- (Dobs.west);
+    \draw[ss_wire] (Dobs.east) -| (sumYobs.south);
+
+    % --- Lazo de innovacion e_y -> L -> sumXobs (puente puro sobre D*u) ---
+    \draw[ss_wire] (sumEy.south) |- (Lblk.east);
+    \draw[ss_wire_plain] (Lblk.west) -| (22.95, 1.86)
+        arc[start angle=-90, end angle=90, radius=0.30];
+    \draw[ss_wire] (22.95, 2.46) -- (sumXobs.south);
+
+    % --- Corredor de realimentacion x_hat -> K -> sumU (puente puro sobre u) ---
+    \draw[ss_wire_plain] (tapXhatA) -- (32.45, 7.72) -- (12.45, 7.72)
+        arc[start angle=0, end angle=180, radius=0.30];
+    \draw[ss_wire] (11.85, 7.72) -- (Kblk.east);
+    \draw[ss_wire] (Kblk.north) -- (sumU.south);
+
+    % =========================================================================
+    % 4. PUNTOS DE SOLDADURA (TAPS)
+    % =========================================================================
+    \fill[black] (tapU)     circle (3.1pt);
+    \fill[black] (tapUD)    circle (3.1pt);
+    \fill[black] (tapXp)    circle (3.1pt);
+    \fill[black] (tapY)     circle (3.1pt);
+    \fill[black] (tapUobs)  circle (3.1pt);
+    \fill[black] (tapXhat)  circle (3.1pt);
+    \fill[black] (tapXhatA) circle (3.1pt);
+
+    % =========================================================================
+    % 5. SIGNOS DE LOS 6 SUMADORES (DESPEJADOS DE CIRCULOS r=0.70cm Y FLECHAS)
+    % =========================================================================
+    % sumU (7.90, 11.24): u = Nr - K x_hat
+    \node[ss_sign] at ( 6.90, 11.76) {$+$};
+    \node[ss_sign] at ( 8.44, 10.18) {$-$};
+
+    % sumXp (22.95, 11.24): x_dot = Bu + Ax
+    \node[ss_sign] at (21.95, 11.76) {$+$};
+    \node[ss_sign] at (23.49, 10.18) {$+$};
+
+    % sumYp (41.05, 11.24): y = Cx + Du
+    \node[ss_sign] at (40.05, 11.76) {$+$};
+    \node[ss_sign] at (41.59, 12.30) {$+$};
+
+    % sumXobs (22.95, 4.22): x_hat_dot = Bu + A x_hat + L e_y
+    \node[ss_sign] at (21.95,  4.74) {$+$};
+    \node[ss_sign] at (23.49,  5.28) {$+$};
+    \node[ss_sign] at (23.49,  3.16) {$+$};
+
+    % sumYobs (41.05, 4.22): y_hat = C x_hat + Du
+    \node[ss_sign] at (40.05,  4.74) {$+$};
+    \node[ss_sign] at (41.59,  3.16) {$+$};
+
+    % sumEy (46.15, 4.22): e_y = y - y_hat
+    \node[ss_sign] at (46.69,  5.28) {$+$};
+    \node[ss_sign] at (45.15,  4.74) {$-$};
+
+    % =========================================================================
+    % 6. ETIQUETAS SIMBOLICAS PURAS (MAXIMA LEGIBILIDAD SIN COLISIONES)
+    % =========================================================================
+    % Control y planta
+    \node[ss_sig, anchor=south] at (-0.15, 11.46) {$\mathbf{r}(t)$};
+    \node[ss_sig, anchor=south] at ( 5.15, 11.46) {$\mathbf{N}\mathbf{r}$};
+    \node[ss_sig, anchor=south] at (10.45, 11.46) {$\mathbf{u}(t)$};
+    \node[ss_sig, anchor=east]  at ( 7.56,  9.44) {$\mathbf{K}\hat{\mathbf{x}}$};
+
+    \node[ss_sig, anchor=south] at (20.15, 11.46) {$\mathbf{B}\mathbf{u}$};
+    \node[ss_sig, anchor=south] at (25.25, 11.46) {$\dot{\mathbf{x}}$};
+    \node[ss_sig, anchor=south] at (31.05, 11.46) {$\mathbf{x}(t)$};
+    \node[ss_sig, anchor=south] at (38.30, 11.46) {$\mathbf{C}\mathbf{x}$};
+    \node[ss_sig, anchor=south] at (48.40, 11.46) {$\mathbf{y}(t)$};
+
+    % Ramas D y A de la planta
+    \node[ss_sig, anchor=south] at (35.00, 13.56) {$\mathbf{D}\mathbf{u}$};
+    \node[ss_sig, anchor=south] at (25.15,  9.26) {$\mathbf{A}\mathbf{x}$};
+
+    % Bus de estado estimado y bajadas u(t), y(t)
+    \node[ss_sig, anchor=south] at (19.30,  7.94) {$\hat{\mathbf{x}}(t)$};
+    \node[ss_sig, anchor=east]  at (11.82,  5.85) {$\mathbf{u}(t)$};
+    \node[ss_sig, anchor=west]  at (46.50,  7.72) {$\mathbf{y}(t)$};
+
+    % Observador
+    \node[ss_sig, anchor=south] at (20.15,  4.44) {$\mathbf{B}\mathbf{u}$};
+    \node[ss_sig, anchor=south] at (25.25,  4.44) {$\dot{\hat{\mathbf{x}}}$};
+    \node[ss_sig, anchor=south] at (31.05,  4.44) {$\hat{\mathbf{x}}(t)$};
+    \node[ss_sig, anchor=south] at (38.30,  4.44) {$\mathbf{C}\hat{\mathbf{x}}$};
+    \node[ss_sig, anchor=south] at (43.45,  4.44) {$\hat{\mathbf{y}}(t)$};
+
+    % Ramas A, D e innovacion del observador
+    \node[ss_sig, anchor=south] at (25.15,  6.34) {$\mathbf{A}\hat{\mathbf{x}}$};
+    \node[ss_sig, anchor=south] at (32.10,  2.36) {$\mathbf{D}\mathbf{u}$};
+    \node[ss_sig, anchor=south] at (37.20,  0.76) {$\mathbf{e}_y(t)$};
+    \node[ss_sig, anchor=south] at (25.15,  0.76) {$\mathbf{L}\mathbf{e}_y$};
+
+    % =========================================================================
+    % 7. MEDIABOX 1:1 COMPARTIDO CON EL PROYECTO 01 (53.5 x 31.5 cm)
+    % =========================================================================
+    \pgfresetboundingbox
+    \path[use as bounding box] (-2.5,-1.5) rectangle (51,30);
+\end{tikzpicture}
+\end{document}

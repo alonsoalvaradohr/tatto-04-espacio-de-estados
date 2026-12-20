@@ -1,0 +1,61 @@
+% =============================================================================
+% TATTO-04 — APÉNDICE A: GEMELOS DIGITALES Y ARTEFACTOS EMBEBIDOS (ISO 32000-1)
+% =============================================================================
+
+\chapter[Gemelos Digitales]{Gemelos Digitales y Artefactos Computacionales Embebidos}
+\label{chap:appendix_digital_twins}
+
+\section{Incrustación Física bajo ISO 32000-1}
+\label{sec:iso_embedding}
+
+Con el fin de garantizar la reproducibilidad científica integral y la auditoría independiente de cada resultado tabular y gráfico presentado en el Capítulo~\ref{chap:computational_validation}, el presente archivo PDF contiene incrustados físicamente dentro de su estructura de objetos binarios (estándar ISO~32000-1~\cite{iso32000}, paquete \texttt{embedfile}) los cuatro artefactos ejecutables y de datos primarios del proyecto:
+
+\begin{enumerate}
+    \item \textbf{Motor Genérico de Validación en Python (NumPy/SciPy):} \texttt{validate\_\allowbreak state\_\allowbreak space\_\allowbreak mimo.py}
+    \item \textbf{Motor Independiente de Validación Cruzada en MATLAB Núcleo (R2026b):} \texttt{validate\_\allowbreak state\_\allowbreak space\_\allowbreak mimo.m}
+    \item \textbf{Métricas, Matrices y Trayectorias Compartidas (Python):} \texttt{results\_\allowbreak metrics.json}
+    \item \textbf{Métricas de Validación Cruzada Independiente (MATLAB):} \texttt{results\_\allowbreak metrics\_\allowbreak matlab.json}
+\end{enumerate}
+
+% --- Physical embedding into PDF object tree (pure ASCII descriptions) ---
+\embedfile[
+    desc={TATTO-04 Python Generic State-Space Controller-Observer Validation Engine (NumPy/SciPy)},
+    filespec={validate\_state\_space\_mimo.py}
+]{simulations/python/validate_state_space_mimo.py}
+
+\embedfile[
+    desc={TATTO-04 Core MATLAB R2026b Cross-Validation Engine (ode45/expm/eig/rank/kron)},
+    filespec={validate\_state\_space\_mimo.m}
+]{simulations/matlab/validate_state_space_mimo.m}
+
+\embedfile[
+    desc={TATTO-04 Shared Plant Matrices, Gains (K,L,N), Structural Metrics and Python Reference Trajectories},
+    filespec={results\_metrics.json}
+]{simulations/python/results_metrics.json}
+
+\embedfile[
+    desc={TATTO-04 Independent MATLAB R2026b Cross-Validation Metrics Output},
+    filespec={results\_metrics\_matlab.json}
+]{simulations/matlab/results_metrics_matlab.json}
+
+\section{Instrucciones de Extracción y Reproducción}
+\label{sec:reproduction_instructions}
+
+Los cuatro archivos pueden extraerse directamente desde el panel de adjuntos de cualquier lector PDF compatible con ISO~32000-1 (por ejemplo, Adobe Acrobat, Okular o la utilidad \texttt{pdfdetach -saveall main.pdf} de Poppler). Ubicados en \texttt{simulations/python/} y \texttt{simulations/matlab/}, la reproducción completa es:
+
+\begin{itemize}\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}\small
+    \item \textbf{Python 3.10+ (\texttt{numpy}, \texttt{scipy}, \texttt{matplotlib}):}
+    \vspace{-4pt}\begin{verbatim}
+python simulations/python/validate_state_space_mimo.py
+    \end{verbatim}\vspace{-6pt}
+    \item \textbf{MATLAB R2024b--R2026b (núcleo estándar, sin toolboxes requeridos):}
+    \vspace{-4pt}\begin{verbatim}
+matlab -batch "run('simulations/matlab/validate_state_space_mimo.m')"
+    \end{verbatim}\vspace{-6pt}
+    \item \textbf{Compilación del diagrama maestro standalone y dossier principal:}
+    \vspace{-4pt}\begin{verbatim}
+lualatex -output-directory=figures/tikz figures/tikz/master_state_space_mimo.tex
+lualatex main.tex
+lualatex main.tex
+    \end{verbatim}
+\end{itemize}

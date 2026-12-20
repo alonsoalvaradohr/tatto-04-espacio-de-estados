@@ -1,0 +1,48 @@
+\documentclass[border=0pt]{standalone}
+% =============================================================================
+% TATTO-04C (MAX-FONT) — ANTEBRAZO DERECHO (CAPA DE ECUACIONES -45 GRADOS)
+% 7 ecuaciones fundamentales de Espacio de Estados MIMO + Luenberger
+% MediaBox 1:1 identico al Proyecto 01: (-2.5,-1.5) rectangle (51,30)
+% Fondo transparente | 0 lineas del diagrama | 0 cajas | 0 prosa
+% =============================================================================
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{tikz}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm]
+
+    % 1. Ley de control por realimentacion de estado estimado
+    \node[font=\LARGE\bfseries\boldmath, scale=2.15, align=center, rotate=225, text=black]
+        at (1.2, 19.3) {$\mathbf{u} = \mathbf{N}\mathbf{r} - \mathbf{K}\hat{\mathbf{x}}$};
+
+    % 2. Ganancia de prefiltro MIMO exacta (caso general D != 0)
+    \node[font=\LARGE\bfseries\boldmath, scale=1.88, align=center, rotate=225, text=black]
+        at (8.2, 21.7) {$\mathbf{N} = \bigl[\mathbf{D} - (\mathbf{C}-\mathbf{D}\mathbf{K})(\mathbf{A}-\mathbf{B}\mathbf{K})^{-1}\mathbf{B}\bigr]^{-1}$};
+
+    % 3. Representacion canonica en espacio de estados (LTI continuo)
+    \node[font=\LARGE\bfseries\boldmath, scale=1.96, align=center, rotate=225, text=black]
+        at (16.4, 22.0) {$\dot{\mathbf{x}} = \mathbf{A}\mathbf{x} + \mathbf{B}\mathbf{u},\;\; \mathbf{y} = \mathbf{C}\mathbf{x} + \mathbf{D}\mathbf{u}$};
+
+    % 4. Solucion temporal (exponencial de matriz + integral de convolucion)
+    \node[font=\LARGE\bfseries\boldmath, scale=1.88, align=center, rotate=225, text=black]
+        at (24.6, 22.4) {$\mathbf{x}(t) = e^{\mathbf{A}t}\,\mathbf{x}_0 + \int_0^t e^{\mathbf{A}(t-\tau)}\mathbf{B}\mathbf{u}(\tau)\,d\tau$};
+
+    % 5. Matriz de transferencia MIMO
+    \node[font=\LARGE\bfseries\boldmath, scale=1.98, align=center, rotate=225, text=black]
+        at (32.4, 21.8) {$\mathbf{G}(s) = \mathbf{C}(s\mathbf{I}-\mathbf{A})^{-1}\mathbf{B} + \mathbf{D}$};
+
+    % 6. Dinamica del observador de Luenberger con cancelacion de D*u
+    \node[font=\LARGE\bfseries\boldmath, scale=1.88, align=center, rotate=225, text=black]
+        at (38.8, 22.1) {$\dot{\hat{\mathbf{x}}} = \mathbf{A}\hat{\mathbf{x}} + \mathbf{B}\mathbf{u} + \mathbf{L}(\mathbf{y} - \mathbf{C}\hat{\mathbf{x}} - \mathbf{D}\mathbf{u})$};
+
+    % 7. Principio de separacion espectral
+    \node[font=\LARGE\bfseries\boldmath, scale=1.84, align=center, rotate=225, text=black]
+        at (43.2, 22.3) {$\sigma(\mathbf{A}_{\mathrm{aug}}) = \sigma(\mathbf{A}-\mathbf{B}\mathbf{K}) \cup \sigma(\mathbf{A}-\mathbf{L}\mathbf{C})$};
+
+    % MediaBox 1:1 compartido con statespace_forearm_clean.tex y Proyecto 01
+    \pgfresetboundingbox
+    \path[use as bounding box] (-2.5,-1.5) rectangle (51,30);
+\end{tikzpicture}
+\end{document}

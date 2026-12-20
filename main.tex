@@ -1,0 +1,178 @@
+\documentclass[11pt,a4paper,titlepage,oneside]{book}
+
+% =============================================================================
+% TATTO-04 — MASTER TECHNICAL DOSSIER (2026 AGNOSTIC STANDARD)
+% Topic: Universal State-Space Diagram (MIMO/SISO Control & Luenberger Observer)
+% Engine: LuaLaTeX (LuaHBTeX / TeX Live 2025/2026)
+% =============================================================================
+
+% --- Regional Language & Typography ---
+\usepackage[spanish,es-tabla,es-nodecimaldot]{babel}
+
+% --- Page Geometry & Margins ---
+\usepackage{geometry}
+\geometry{
+    a4paper,
+    top=25mm,
+    bottom=25mm,
+    left=25mm,
+    right=25mm,
+    footskip=12mm
+}
+
+% --- Modular Preambles Ingestion ---
+\input{preamble/packages.tex}
+\input{preamble/tikz_styles.tex}
+\input{preamble/macros.tex}
+
+% --- ISO 32000-1 Digital Twin File Embedding ---
+\usepackage{embedfile}
+
+% --- Typesetting Hygiene & Tolerances ---
+\emergencystretch 3em
+\hfuzz 1.0pt
+\vfuzz 1.0pt
+\hbadness 2000
+\vbadness 2000
+
+% --- Abstract Environment Definition for Book Class ---
+\newenvironment{abstract}{%
+    \begin{quotation}\small\noindent\textbf{\abstractname.---}\ignorespaces
+}{%
+    \end{quotation}\par\bigskip
+}
+
+% --- Hyperlinks, Bookmarks & PDF Metadata ---
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks = true,
+    linkcolor = black,
+    citecolor = black,
+    urlcolor = black,
+    pdftitle = {TATTO-04: Diagrama Universal de Espacio de Estados (Control MIMO/SISO)},
+    pdfauthor = {Proyecto Tatto - Estandar Multi-Agente 2026},
+    pdfsubject = {Teoria Lineal Multivariable, Observador de Luenberger, Principio de Separacion y Validacion Cruzada},
+    pdfkeywords = {State-Space, MIMO, SISO, Kalman, PBH, Hautus, Luenberger Observer, Separation Principle, Lyapunov, LuaLaTeX, TikZ}
+}
+\usepackage{cleveref}
+
+% =============================================================================
+% FRONTMATTER METADATA
+% =============================================================================
+\title{%
+    \vspace{-1.5cm}
+    \textbf{\huge Proyecto Tatto (TATTO-04):\\[4pt] Diagrama Universal de Espacio de Estados}\\[0.5cm]
+    \Large Arquitectura Simbólica MIMO/SISO, Teoría Estructural, Observador de Luenberger ($\mD\neq\vzero$) y Validación Computacional Cruzada
+}
+
+\author{%
+    \textbf{Arquitectura de Ingeniería de Control Moderna (2026 Standard)}\\[0.2cm]
+    \textit{Dossier Técnico Autocontenido, Paramétricamente Agnóstico y Reproducible}
+}
+
+\date{\today}
+
+\begin{document}
+
+\frontmatter
+
+\hypersetup{pageanchor=false}
+\maketitle
+\hypersetup{pageanchor=true}
+
+\begin{abstract}
+Este dossier técnico formaliza de manera autocontenida, rigurosa y paramétricamente agnóstica el universo completo del control moderno en espacio de estados para sistemas lineales invariantes en el tiempo (LTI) multivariables (MIMO) y escalares (SISO), contemplando explícitamente el caso general con transmisión directa $\mD \neq \vzero$.
+
+El contenido se articula en cuatro capítulos analíticos, una lámina vectorial universal y un apéndice de gemelos digitales embebidos bajo el estándar ISO~32000-1:
+\begin{enumerate}
+    \item \textbf{Formulación Canónica (Capítulo~\ref{chap:canonical_formulation}):} modelos continuo y discreto (ZOH), Teorema~\ref{thm:state_transition} (matriz de transición $e^{\mA t}$, propiedad de grupo y unicidad de la solución temporal), Lema~\ref{lem:similarity} (transformación de similitud), Corolario~\ref{cor:invariance} (invariancia espectral y de $\mG(s)$) y parámetros de Markov.
+    \item \textbf{Propiedades Estructurales (Capítulo~\ref{chap:structural_properties}):} Teorema~\ref{thm:kalman} (criterio de rango de Kalman demostrado vía Cayley-Hamilton y Gramiano de horizonte finito), Teorema~\ref{thm:pbh} (test modal PBH de Hautus), Lema~\ref{lem:gramians} (Gramianos de horizonte finito e infinito vía ecuaciones continuas de Lyapunov bajo condición Hurwitz) y Corolario~\ref{cor:duality} (principio de dualidad).
+    \item \textbf{Control, Observador y Arquitectura Universal (Capítulo~\ref{chap:control_observer_synthesis}):} asignación de polos (Ackermann SISO y Kautsky-Nichols-Van~Dooren MIMO), observador de Luenberger con cancelación exacta de $\mD\vu$, Lema~\ref{lem:prefilter} (factibilidad de Rosenbrock y fórmula exacta del prefiltro $\mN$ incluyendo el término $-\mD\mK$), Teorema~\ref{thm:separation} (principio de separación por transformación involutiva en bloques triangulares) y diagrama vectorial maestro monocromático en TikZ (\texttt{standalone}, cuatro capas PGF y ruteo 100\,\% ortogonal Manhattan).
+    \item \textbf{Validación Computacional Cruzada (Capítulo~\ref{chap:computational_validation}):} verificación 1:1 entre Python (NumPy/SciPy, \texttt{DOP853}) y MATLAB~R2026b núcleo (\texttt{ode45}, sin toolboxes opcionales) sobre cuatro plantas heterogéneas ($n\in\{2,3,4\}$, SISO y MIMO, $\mD=\vzero$ y $\mD\neq\vzero$, más un caso degenerado inestable no controlable), alcanzando discrepancia temporal máxima $\le 2.82\times 10^{-9}$.
+\end{enumerate}
+\end{abstract}
+
+\tableofcontents
+\listoffigures
+\listoftables
+\cleardoublepage
+
+% =============================================================================
+% MAINMATTER: CORE CHAPTERS
+% =============================================================================
+\mainmatter
+
+\input{chapters/01_canonical_formulation_body.tex}
+\input{chapters/02_structural_properties_body.tex}
+\input{chapters/03_control_observer_synthesis_body.tex}
+\input{chapters/04_computational_validation_body.tex}
+
+% =============================================================================
+% BIBLIOGRAPHY (VERIFIED PRIMARY SOURCES)
+% =============================================================================
+\begin{thebibliography}{99}
+
+\bibitem{kalman1960}
+R.~E.~Kalman, ``On the General Theory of Control Systems,'' en \emph{Proceedings of the First IFAC Congress on Automatic Control} (Moscow, 1960), Butterworths, London, pp.~481--493, 1960.
+
+\bibitem{kalman1963}
+R.~E.~Kalman, ``Mathematical Description of Linear Dynamical Systems,'' \emph{Journal of the Society for Industrial and Applied Mathematics, Series A: Control}, vol.~1, no.~2, pp.~152--192, 1963.
+
+\bibitem{luenberger1964}
+D.~G.~Luenberger, ``Observing the State of a Linear System,'' \emph{IEEE Transactions on Military Electronics}, vol.~8, no.~2, pp.~74--80, 1964.
+
+\bibitem{luenberger1966}
+D.~G.~Luenberger, ``Observers for Multivariable Systems,'' \emph{IEEE Transactions on Automatic Control}, vol.~AC-11, no.~2, pp.~190--197, 1966.
+
+\bibitem{wonham1967}
+W.~M.~Wonham, ``On Pole Assignment in Multi-Input Controllable Linear Systems,'' \emph{IEEE Transactions on Automatic Control}, vol.~AC-12, no.~6, pp.~660--665, 1967.
+
+\bibitem{hautus1969}
+M.~L.~J.~Hautus, ``Controllability and Observability Conditions of Linear Autonomous Systems,'' \emph{Indagationes Mathematicae} (\emph{Proc.\ Kon.\ Ned.\ Akad.\ Wetensch.\ Ser.~A}), vol.~72, no.~5, pp.~443--448, 1969.
+
+\bibitem{luenberger1971}
+D.~G.~Luenberger, ``An Introduction to Observers,'' \emph{IEEE Transactions on Automatic Control}, vol.~16, no.~6, pp.~596--602, 1971.
+
+\bibitem{ackermann1972}
+J.~Ackermann, ``Der Entwurf linearer Regelungssysteme im Zustandsraum,'' \emph{Regelungstechnik}, vol.~20, no.~7, pp.~297--300, 1972.
+
+\bibitem{kailath1980}
+T.~Kailath, \emph{Linear Systems}. Prentice Hall, 1980. ISBN: 978-0135369616.
+
+\bibitem{kautsky1985}
+J.~Kautsky, N.~K.~Nichols y P.~Van~Dooren, ``Robust Pole Assignment in Linear State Feedback,'' \emph{International Journal of Control}, vol.~41, no.~5, pp.~1129--1155, 1985.
+
+\bibitem{friedland1986}
+B.~Friedland, \emph{Control System Design: An Introduction to State-Space Methods}. McGraw-Hill, 1986 (reimp.\ Dover, 2005). ISBN: 978-0070224414 / 978-0486442785.
+
+\bibitem{antsaklis2006}
+P.~J.~Antsaklis y A.~N.~Michel, \emph{Linear Systems} (corrected printing). Birkh\"auser Boston, 2006. ISBN: 978-0817644345.
+
+\bibitem{ogata2010}
+K.~Ogata, \emph{Modern Control Engineering}, 5th ed. Pearson / Prentice Hall, 2010. ISBN: 978-0136156734.
+
+\bibitem{chen2013}
+C.-T.~Chen, \emph{Linear System Theory and Design}, 4th ed. Oxford University Press, 2013. ISBN: 978-0199959570.
+
+\bibitem{franklin2019}
+G.~F.~Franklin, J.~D.~Powell y A.~Emami-Naeini, \emph{Feedback Control of Dynamic Systems}, 8th ed. Pearson, 2019. ISBN: 978-0134685717.
+
+\bibitem{astrom2021}
+K.~J.~\AA str\"om y R.~M.~Murray, \emph{Feedback Systems: An Introduction for Scientists and Engineers}, 2nd ed. Princeton University Press, 2021. ISBN: 978-0691193984.
+
+\bibitem{pgf2023}
+T.~Tantau et al., \emph{The TikZ and PGF Packages Manual} (CTAN \texttt{pgf}, v3.1.10+), 2023.
+
+\bibitem{iso32000}
+ISO 32000-1, \emph{Document management --- Portable document format --- Part~1: PDF~1.7}, integrado mediante el paquete CTAN \texttt{embedfile}.
+
+\end{thebibliography}
+
+% =============================================================================
+% BACKMATTER: APPENDICES & EMBEDDED DIGITAL TWIN SOURCE ARTIFACTS
+% =============================================================================
+\appendix
+
+\input{appendices/A_digital_twins.tex}
+
+\end{document}

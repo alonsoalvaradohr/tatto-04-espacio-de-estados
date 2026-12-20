@@ -1,0 +1,99 @@
+% =============================================================================
+% TATTO-04 — CAPÍTULO 4: VALIDACIÓN COMPUTACIONAL CRUZADA (PYTHON + MATLAB)
+% =============================================================================
+\IfFileExists{figures/validation_mimo_plants.png}{%
+    \def\ValidationPlotPath{figures/validation_mimo_plants.png}%
+}{%
+    \def\ValidationPlotPath{../figures/validation_mimo_plants.png}%
+}
+
+\chapter[Validación Computacional]{Validación Computacional Cruzada y Agnosticismo Paramétrico}
+\label{chap:computational_validation}
+
+Para verificar numéricamente cada teorema, lema y corolario demostrado en los Capítulos~\ref{chap:canonical_formulation}--\ref{chap:control_observer_synthesis}, así como el agnosticismo dimensional absoluto de la arquitectura, se implementó un par de gemelos digitales independientes y ejecutables:
+\begin{itemize}
+    \item \textbf{Motor Python (\texttt{simulations/python/validate\_state\_space\_mimo.py}):} clase genérica \texttt{StateSpaceControllerObserver(A,B,C,D,K,L,N)} sobre NumPy~2.5.3 y SciPy~1.18.1, con integración \texttt{DOP853} ($\text{rtol}=10^{-10}$, $\text{atol}=10^{-12}$), fórmula de Ackermann exacta para sistemas SISO (incluyendo polos repetidos), algoritmo de Kautsky-Nichols-Van~Dooren (\texttt{scipy.signal.place\_poles}, método \texttt{YT}) para MIMO, exponencial por bloques de Van~Loan para $\mWc(T),\mWo(T)$ y discretización ZOH $(\mPhi,\mGamma)$, y resolución de Lyapunov para $\mA$ Hurwitz.
+    \item \textbf{Motor MATLAB (\texttt{simulations/matlab/validate\_state\_space\_mimo.m}):} ejecutado en MATLAB~R2026b (\texttt{26.2.0.3386108}) utilizando únicamente rutinas núcleo sin dependencia de toolboxes opcionales (\texttt{ode45} con $\text{RelTol}=10^{-10}$, $\text{AbsTol}=10^{-12}$, \texttt{expm}, \texttt{eig}, \texttt{rank} y solucionador exacto de Lyapunov por producto de Kronecker). Consume las mismas matrices y ganancias $(\mK,\mL,\mN)$ desde \texttt{results\_metrics.json} y exporta \texttt{results\_metrics\_matlab.json}.
+\end{itemize}
+
+\section{Banco de Pruebas de Cuatro Plantas Heterogéneas}
+\label{sec:plant_suite}
+
+Se evaluó el mismo motor sin modificar una sola línea de su núcleo sobre cuatro plantas de distintas dimensiones, propiedades de transmisión directa y estatus estructural:
+\begin{enumerate}
+    \item \textbf{Planta~1 ($n=2,\,m=1,\,p=1,\,\mD=\vzero$):} oscilador amortiguado / servo de segundo orden con $\mA = \bigl[\begin{smallmatrix}0 & 1\\ -2 & -0.6\end{smallmatrix}\bigr]$, $\mB = [0\;\;1]^\tr$, $\mC = [1\;\;0]$, $\mD = [0]$. Polos asignados: controlador $\{-2\pm 2j\}$, observador $\{-8,-10\}$; referencia $r=1.0$, $\vx_0=[0.5,\,-0.2]^\tr$, $\vxhat_0=\vzero$.
+    \item \textbf{Planta~2 ($n=3,\,m=1,\,p=1,\,\mD=[0.5]$):} sistema dinámico de tercer orden con transmisión directa no nula y polos reales repetidos asignados $\{-2,-2,-3\}$ (observador $\{-8,-9,-10\}$), con
+    \[
+        \mA = \begin{bmatrix}0 & 1 & 0\\ 0 & 0 & 1\\ -1 & -2.5 & -2.0\end{bmatrix},\quad
+        \mB = \begin{bmatrix}0\\0\\1\end{bmatrix},\quad
+        \mC = \begin{bmatrix}1 & 0.5 & 0\end{bmatrix},\quad
+        \mD = \begin{bmatrix}0.5\end{bmatrix},
+    \]
+    referencia $r=1.0$, $\vx_0=[0.4,\,-0.3,\,0.2]^\tr$, $\vxhat_0=\vzero$. Permite contrastar directamente el prefiltro exacto~\eqref{eq:prefilter_exact} frente a la fórmula errónea que omite $-\mD\mK$.
+    \item \textbf{Planta~3 ($n=4,\,m=2,\,p=2,\,\mD\neq\vzero$):} sistema MIMO acoplado de dos masas ($m_1=1.0$, $m_2=1.5$), resortes ($k_1=2.0$, $k_2=1.0$, $k_3=1.5$) y amortiguadores ($c_1=0.4$, $c_2=0.3$, $c_3=0.5$) con acoplamiento cruzado en entrada y transmisión directa:
+    \begin{align*}
+        \mA &= \begin{bmatrix}0 & 1 & 0 & 0\\ -3 & -0.7 & 1 & 0.3\\ 0 & 0 & 0 & 1\\ 0.6667 & 0.2 & -1.6667 & -0.5333\end{bmatrix},\qquad
+        \mB = \begin{bmatrix}0 & 0\\ 1 & 0.1\\ 0 & 0\\ 0 & 0.6667\end{bmatrix},\\
+        \mC &= \begin{bmatrix}1 & 0 & 0 & 0\\ 0 & 0 & 1 & 0\end{bmatrix},\qquad
+        \mD = \begin{bmatrix}0.20 & 0.05\\ 0.00 & 0.15\end{bmatrix}.
+    \end{align*}
+    (En código se emplean las fracciones exactas en doble precisión IEEE-754.) Polos asignados: controlador $\{-2.0,-2.5,-3.0,-3.5\}$, observador $\{-7.0,-8.0,-9.0,-10.0\}$; referencia $\vr=[1.0,\,-0.5]^\tr$, $\vx_0=[0.6,\,-0.2,\,-0.5,\,0.3]^\tr$, $\vxhat_0=\vzero$.
+    \item \textbf{Planta~4 ($n=3,\,m=1,\,p=1,\,\mD=[0]$, caso degenerado inestable):} sistema desacoplado $\mA=\diagop(-1,\,-2,\,+1.5)$, $\mB=[1\;\;1\;\;0]^\tr$, $\mC=[1\;\;0.5\;\;1]$, $\mD=[0]$. Posee un modo inestable no controlable ($\lambda=+1.5$), verificando la detección automática de pérdida de rango en Kalman y PBH, el rechazo formal de asignación de polos, la semidefinición positiva singular de $\mWc(T)$ y la inexistencia del Gramiano de horizonte infinito.
+\end{enumerate}
+
+\section{Resultados Estructurales y Validación Cruzada}
+\label{sec:cross_validation_results}
+
+Todas las cifras reportadas en las Tablas~\ref{tab:structural_metrics} y~\ref{tab:cross_val_metrics} provienen directamente, sin redondeo arbitrario ni extrapolación, de las salidas reales almacenadas en \texttt{simulations/\allowbreak python/\allowbreak results\_metrics.json} y \texttt{simulations/\allowbreak matlab/\allowbreak results\_metrics\_matlab.json}. La integración temporal se evaluó sobre la malla común $t \in [0,\,8.0]\,\mathrm{s}$ con $161$ muestras uniformes ($\Delta t = 0.05\,\mathrm{s}$).
+
+\begin{table}[htbp]
+    \centering
+    \caption{Verificación estructural (Kalman, PBH, Gramianos e invariancia por similitud). Valores extraídos directamente de \texttt{results\_metrics.json} y \texttt{results\_metrics\_matlab.json}.}
+    \label{tab:structural_metrics}
+    \footnotesize
+    \setlength{\tabcolsep}{4pt}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{@{}lcccccccc@{}}
+        \toprule
+        Planta & $(n,m,p)$ & $\rankop\calC/\calO$ & Est./Det. & $\lambda_{\min}(\mWc(1.5\,\mathrm{s}))$ & $\mWc^\infty$ & Res.\ Lyap.\ $\mWc$ (Py/ML) & Res.\ Lyap.\ $\mWo$ (Py/ML) & Err.\ $\mG(s_0)$ \\
+        \midrule
+        P1 (SISO, $D{=}0$)         & $(2,1,1)$ & $2/2$ & Sí / Sí & $0.228722$ & Sí & $1.83\times 10^{-16}$ / $0$ & $2.75\times 10^{-16}$ / $0$ & $4.42\times 10^{-17}$ \\
+        P2 (SISO, $D{=}0.5$)       & $(3,1,1)$ & $3/3$ & Sí / Sí & $0.006727$ & Sí & $6.48\times 10^{-16}$ / $1.03\times 10^{-16}$ & $3.35\times 10^{-15}$ / $6.08\times 10^{-16}$ & $7.38\times 10^{-17}$ \\
+        P3 (MIMO, $\mD\neq\vzero$) & $(4,2,2)$ & $4/4$ & Sí / Sí & $0.084542$ & Sí & $1.95\times 10^{-15}$ / $3.15\times 10^{-16}$ & $2.64\times 10^{-15}$ / $4.54\times 10^{-16}$ & $1.73\times 10^{-16}$ \\
+        P4 (Degenerada)            & $(3,1,1)$ & $2/3$ & No / Sí & $0.000000$ & No & N/A (no Hurwitz) & N/A (no Hurwitz) & $5.55\times 10^{-17}$ \\
+        \bottomrule
+    \end{tabular}}
+\end{table}
+
+\begin{table}[htbp]
+    \centering
+    \caption{Validación dinámica de lazo cerrado, principio de separación, cancelación de $\mD\vu$, prefiltro $\mN$ y concordancia cruzada Python vs.\ MATLAB ($t\in[0,8]\,\mathrm{s}$, umbral $<10^{-6}$).}
+    \label{tab:cross_val_metrics}
+    \footnotesize
+    \setlength{\tabcolsep}{4pt}
+    \resizebox{\textwidth}{!}{%
+    \begin{tabular}{@{}lcccccc@{}}
+        \toprule
+        Planta & $\detop\mP(0)$ & Err.\ sep.\ (Py/ML) & Canc.\ $\mD\vu$ (Py/ML) & $e_{ss}(t{=}8\,\mathrm{s})$ & $e_{ss}\,(t{\to}\infty)$ sin $-\mD\mK$ & $\max|\Delta\vy|$ / $\max|\Delta\|\vxtilde\||$ \\
+        \midrule
+        P1 & $+1.0000$ & $0$ / $0$ & $0$ / $0$ & $2.93\times 10^{-8}$ & N/A ($D{=}0$) & $2.50\times 10^{-11}$ / $4.72\times 10^{-10}$ \\
+        P2 & $-1.5000$ & $0$ / $0$ & $6.66\times 10^{-16}$ / $4.44\times 10^{-16}$ & $3.86\times 10^{-6}$ & $0.785714$ & $2.82\times 10^{-9}$ / $1.91\times 10^{-9}$ \\
+        P3 & $+1.4267$ & $3.20\times 10^{-14}$ / $3.82\times 10^{-14}$ & $1.11\times 10^{-16}$ / $1.11\times 10^{-16}$ & $9.21\times 10^{-7}$ & $0.327277$ & $1.31\times 10^{-10}$ / $1.26\times 10^{-10}$ \\
+        \bottomrule
+    \end{tabular}}
+\end{table}
+
+Los resultados verifican cuatro conclusiones clave de rigor industrial:
+\begin{enumerate}
+    \item \textbf{Concordancia numérica de precisión extendida:} La discrepancia máxima temporal entre las trayectorias integradas en Python (\texttt{DOP853}) y MATLAB (\texttt{ode45}) es $\le 2.82\times 10^{-9}$ en salida y $\le 1.91\times 10^{-9}$ en norma del error de estimación, más de dos órdenes de magnitud por debajo del umbral exigido ($10^{-6}$). Asimismo, la discrepancia interna de Python frente a la solución exacta por matriz exponencial (\texttt{expm}) en $t=8\,\mathrm{s}$ es $\le 1.51\times 10^{-12}$, y la concordancia entre los autovalores de $\mWc(1.5\,\mathrm{s})$ de Python y MATLAB es $\le 2.66\times 10^{-14}$ en las cuatro plantas.
+    \item \textbf{Importancia crítica del término $-\mD\mK$ en el prefiltro $\mN$:} En las Plantas~2 y~3, el prefiltro exacto~\eqref{eq:prefilter_exact} (con concordancia entre Rosenbrock y Schur de $0$ en P1/P2 y $2.10\times 10^{-15}$ en P3) produce $e_{ss} \le 3.86\times 10^{-6}$ a $t=8\,\mathrm{s}$. Por el contrario, omitir $-\mD\mK$ introduce errores estacionarios severos de $0.785714$ (78.6\,\%) en la Planta~2 y $0.327277$ (32.7\,\%) en la Planta~3, confirmando el Lema~\ref{lem:prefilter}.
+    \item \textbf{Exactitud del Principio de Separación, asignación de polos y cancelación de $\mD\vu$:} Los autovalores asignados $\spec(\mA-\mB\mK)$ y $\spec(\mA-\mL\mC)$ coinciden con los objetivos con error de Hausdorff $\le 4.87\times 10^{-8}$ en ambos motores (máximo alcanzado en el polo real doble $-2$ de la Planta~2, acorde con el condicionamiento $\mathcal{O}(\sqrt{\varepsilon_{\mathrm{mach}}})$). Asimismo, $\spec(\mAaug)$ coincide con $\spec(\mA-\mB\mK)\cup\spec(\mA-\mL\mC)$ con error $\le 3.82\times 10^{-14}$; la innovación verifica $\vey = \vy-\vyhat = \mC\vxtilde$ con residuo $\le 6.66\times 10^{-16}$, y $\|\vxtilde(t)\|_2$ decae desde $0.5385$ (P1/P2) y $0.8602$ (P3) hasta $1.12\times 10^{-14}$, $1.32\times 10^{-12}$ y $7.65\times 10^{-14}$ (Python) a $t=8\,\mathrm{s}$.
+    \item \textbf{Detección formal del caso degenerado (Planta~4):} Ambos motores detectaron de manera unánime $\rankop\calC = 2 < 3$, fallo del test PBH en $\lambda=+1.5$, no estabilizabilidad, semidefinición singular $\lambda_{\min}(\mWc(1.5\,\mathrm{s})) = 0$ e inexistencia de $\mWc^\infty$ por violación de la condición Hurwitz, rechazando formalmente la asignación de polos con el mensaje \emph{``Pair (A, b) is not controllable; Ackermann infeasible.''}
+\end{enumerate}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{\ValidationPlotPath}
+    \caption{Validación computacional cruzada para las cuatro plantas de prueba: (a) seguimiento SISO Planta~1 ($D=0$); (b) comparación del prefiltro $\mN$ exacto frente a la fórmula errónea sin $-\mD\mK$ en Planta~2 ($D=0.5$); (c) seguimiento MIMO $2\times 2$ en Planta~3 ($\mD\neq\vzero$); (d) decaimiento exponencial semilogarítmico de $\|\vxtilde(t)\|_2$; (e) superposición espectral $\spec(\mAaug)=\spec(\mA-\mB\mK)\cup\spec(\mA-\mL\mC)$ y modo inestable no controlable de Planta~4; (f) espectro logarítmico de $\mWc(1.5\,\mathrm{s})$ evidenciando rango deficiente en Planta~4.}
+    \label{fig:validation_mimo_plants}
+\end{figure}

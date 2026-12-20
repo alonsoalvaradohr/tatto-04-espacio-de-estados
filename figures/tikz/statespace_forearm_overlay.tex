@@ -1,0 +1,18 @@
+\documentclass[border=0pt]{standalone}
+
+% Visual registration proof for TATTO-04B. Both source PDFs share the exact
+% MediaBox of Project 01 (-2.5,-1.5) to (51,30) -> 53.5 x 31.5 cm, so the
+% southwest corners coincide 1:1 without scaling, cropping, or offsets.
+\usepackage{graphicx}
+\usepackage{tikz}
+
+\begin{document}
+\begin{tikzpicture}
+    \node[anchor=south west, inner sep=0, outer sep=0] at (0,0)
+        {\includegraphics{statespace_forearm_clean.pdf}};
+    \node[anchor=south west, inner sep=0, outer sep=0] at (0,0)
+        {\includegraphics{statespace_forearm_math_clean.pdf}};
+    \pgfresetboundingbox
+    \path[use as bounding box] (0,0) rectangle (53.5,31.5);
+\end{tikzpicture}
+\end{document}

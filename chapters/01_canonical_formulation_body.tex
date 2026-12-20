@@ -1,0 +1,142 @@
+% =============================================================================
+% TATTO-04 — CAPÍTULO 1: FORMULACIÓN CANÓNICA DE ESPACIO DE ESTADOS
+% =============================================================================
+\chapter[Formulación Canónica]{Formulación Canónica de Espacio de Estados}
+\label{chap:canonical_formulation}
+
+El enfoque clásico de entrada-salida mediante funciones de transferencia describe únicamente la parte controlable y observable de un sistema dinámico bajo condiciones iniciales nulas. En contraste, la formulación en espacio de estados~\cite{kalman1960,chen2013,kailath1980} captura la evolución interna completa de sistemas lineales invariantes en el tiempo (LTI) de múltiples entradas y múltiples salidas (MIMO), manteniendo compatibilidad exacta con el caso escalar (SISO) y admitiendo de manera nativa la transmisión directa $\mD \neq \vzero$.
+
+\section{Representación LTI en Tiempo Continuo y Discreto}
+\label{sec:lti_models}
+
+\begin{definition}[Realización LTI en espacio de estados]
+Un sistema LTI de dimensión finita en tiempo continuo con $n$ variables de estado, $m$ entradas y $p$ salidas se representa mediante el par de ecuaciones matriciales
+\begin{align}
+    \vxdot(t) &= \mA\vx(t) + \mB\vu(t), \label{eq:ss_state_cont} \\
+    \vy(t)    &= \mC\vx(t) + \mD\vu(t), \label{eq:ss_output_cont}
+\end{align}
+donde $\vx(t) \in \Rn$ es el vector de estado, $\vu(t) \in \Rm$ es el vector de entrada (control), $\vy(t) \in \Rp$ es el vector de salida medida, y las matrices reales constantes satisfacen $\mA \in \Rnn$, $\mB \in \Rnm$, $\mC \in \Rpn$ y $\mD \in \Rpm$. El caso SISO corresponde a la restricción $m = p = 1$. Respecto a la matriz de transmisión directa $\mD$, un sistema se denomina \emph{estrictamente propio} si $\mD = \vzero$, \emph{propio con transmisión directa} si $\mD \neq \vzero$, y \emph{bipropio} (invertible en alta frecuencia) si $m = p$ y $\detop\mD \neq 0$.
+\end{definition}
+
+En implementaciones digitales con muestreo uniforme de periodo $T_s > 0$ y retenedor de orden cero (ZOH), donde $\vu(t) = \vu(kT_s) \equiv \vu[k]$ para $t \in [kT_s, (k+1)T_s)$, la solución exacta de~\eqref{eq:ss_state_cont} evaluada en $t = (k+1)T_s$ genera el modelo discreto equivalente:
+\begin{align}
+    \vx[k+1] &= \mPhi\vx[k] + \mGamma\vu[k], \qquad \vy[k] = \mC\vx[k] + \mD\vu[k], \label{eq:ss_discrete} \\
+    \mPhi    &= e^{\mA T_s}, \qquad \mGamma = \left(\int_0^{T_s} e^{\mA\tau}\,d\tau\right)\mB. \label{eq:zoh_mats}
+\end{align}
+Cuando $\mA$ es no singular, $\mGamma = \mA^{-1}(e^{\mA T_s}-\mI_n)\mB$. Sin embargo, la representación integral~\eqref{eq:zoh_mats} permanece válida aun cuando $\mA$ es singular (por ejemplo, sistemas con integradores puros); numéricamente se evalúa con precisión de máquina mediante la exponencial de la matriz por bloques de Van Loan:
+\begin{equation}
+    \exp\!\left(\begin{bmatrix}\mA & \mB \\ \vzero & \vzero\end{bmatrix} T_s\right)
+    = \begin{bmatrix}\mPhi & \mGamma \\ \vzero & \mI_m\end{bmatrix}.
+    \label{eq:van_loan_zoh}
+\end{equation}
+
+\section{Matriz de Transición y Solución Temporal Única}
+\label{sec:state_transition}
+
+\begin{theorem}[Matriz de transición de estados $e^{\mA t}$ y solución única]
+\label{thm:state_transition}
+Para toda matriz constante $\mA \in \Rnn$, la serie exponencial matricial
+\begin{equation}
+    \mPsi(t) \triangleq e^{\mA t} = \sum_{k=0}^{\infty} \frac{\mA^k t^k}{k!}
+    \label{eq:matrix_exp_series}
+\end{equation}
+define la única solución matricial del problema de valor inicial $\dot{\mPsi}(t) = \mA\mPsi(t)$ con $\mPsi(0) = \mI_n$, satisface la propiedad de grupo $e^{\mA(t_1+t_2)} = e^{\mA t_1}e^{\mA t_2}$ (y en particular $(e^{\mA t})^{-1} = e^{-\mA t}$ para todo $t \in \mathbb{R}$), y para toda entrada $\vu(\cdot)$ continua a trozos y estado inicial $\vx(t_0) = \vx_0 \in \Rn$, la ecuación de estado~\eqref{eq:ss_state_cont} admite la solución única
+\begin{equation}
+    \vx(t) = e^{\mA(t-t_0)}\vx_0 + \int_{t_0}^{t} e^{\mA(t-\tau)}\mB\vu(\tau)\,d\tau,
+    \label{eq:variation_of_constants}
+\end{equation}
+con salida correspondiente $\vy(t) = \mC e^{\mA(t-t_0)}\vx_0 + \int_{t_0}^{t} \mC e^{\mA(t-\tau)}\mB\vu(\tau)\,d\tau + \mD\vu(t)$.
+\end{theorem}
+
+\begin{proof}
+Sea $\|\cdot\|$ una norma matricial submultiplicativa inducida en $\mathbb{R}^{n\times n}$. Para cualquier compacto $[-R, R] \subset \mathbb{R}$ y todo $t \in [-R, R]$, se cumple
+\[
+    \left\|\frac{\mA^k t^k}{k!}\right\| \le \frac{(\|\mA\| R)^k}{k!}.
+\]
+Dado que $\sum_{k=0}^\infty (\|\mA\|R)^k/k! = e^{\|\mA\|R} < \infty$, el criterio M de Weierstrass asegura convergencia absoluta y uniforme de~\eqref{eq:matrix_exp_series} en todo compacto de $\mathbb{R}$. Para la serie de derivadas término a término se cumple la cota
+\[
+    \left\|\frac{\mA^k t^{k-1}}{(k-1)!}\right\| \le \frac{\|\mA\|(\|\mA\| R)^{k-1}}{(k-1)!} \qquad (k \ge 1,\; t\in[-R,R]),
+\]
+cuya serie mayorante converge a $\|\mA\|e^{\|\mA\|R} < \infty$, legitimando la derivación término a término:
+\[
+    \dot{\mPsi}(t) = \sum_{k=1}^{\infty} \frac{\mA^k t^{k-1}}{(k-1)!} = \mA \sum_{j=0}^{\infty} \frac{\mA^j t^j}{j!} = \mA\mPsi(t),
+\]
+y la evaluación directa en $t = 0$ produce $\mPsi(0) = \mI_n$ (con la convención $\mA^0 = \mI_n$).
+
+Para demostrar la propiedad de grupo, obsérvese que $\mA t_1$ y $\mA t_2$ conmutan para cualesquiera $t_1, t_2 \in \mathbb{R}$, de modo que el teorema del binomio y el producto de Cauchy de series absolutamente convergentes arrojan
+\begin{align*}
+    e^{\mA(t_1+t_2)} &= \sum_{k=0}^{\infty}\frac{\mA^k(t_1+t_2)^k}{k!}
+    = \sum_{k=0}^{\infty}\sum_{j=0}^{k}\frac{(\mA t_1)^j}{j!}\frac{(\mA t_2)^{k-j}}{(k-j)!} \\
+    &= \left(\sum_{j=0}^{\infty}\frac{(\mA t_1)^j}{j!}\right)\!\left(\sum_{\ell=0}^{\infty}\frac{(\mA t_2)^\ell}{\ell!}\right)
+    = e^{\mA t_1}e^{\mA t_2}.
+\end{align*}
+Tomando $t_1 = t$ y $t_2 = -t$ se obtiene $e^{\mA t}e^{-\mA t} = e^{\vzero} = \mI_n$, demostrando que $e^{\mA t}$ es invertible para todo $t \in \mathbb{R}$ con inversa $e^{-\mA t}$.
+
+Para obtener~\eqref{eq:variation_of_constants}, defínase la variable auxiliar $\mathbf{v}(t) = e^{-\mA(t-t_0)}\vx(t)$. Si $\vx(t)$ satisface~\eqref{eq:ss_state_cont} (en todo punto de continuidad de $\vu$), entonces derivando mediante la regla del producto se obtiene
+\[
+    \dot{\mathbf{v}}(t) = -\mA e^{-\mA(t-t_0)}\vx(t) + e^{-\mA(t-t_0)}\bigl(\mA\vx(t) + \mB\vu(t)\bigr) = e^{-\mA(t-t_0)}\mB\vu(t),
+\]
+donde se utilizó que $\mA$ conmuta con $e^{-\mA(t-t_0)}$. Integrando entre $t_0$ y $t$ (con $\mathbf{v}(t_0) = \vx_0$ y continuidad a trozos de $\vu$) resulta
+\[
+    e^{-\mA(t-t_0)}\vx(t) - \vx_0 = \int_{t_0}^{t} e^{-\mA(\tau-t_0)}\mB\vu(\tau)\,d\tau.
+\]
+Premultiplicando ambos miembros por $e^{\mA(t-t_0)}$ y aplicando la propiedad de grupo $e^{\mA(t-t_0)}e^{-\mA(\tau-t_0)} = e^{\mA(t-\tau)}$ se recupera exactamente~\eqref{eq:variation_of_constants}. Recíprocamente (existencia y suficiencia), derivando~\eqref{eq:variation_of_constants} en todo punto de continuidad de $\vu$ mediante la regla de Leibniz y el teorema fundamental del cálculo se obtiene
+\[
+    \vxdot(t) = \mA e^{\mA(t-t_0)}\vx_0 + \mB\vu(t) + \int_{t_0}^{t}\mA e^{\mA(t-\tau)}\mB\vu(\tau)\,d\tau = \mA\vx(t) + \mB\vu(t),
+\]
+y claramente $\vx(t_0)=\vx_0$. Sustituyendo~\eqref{eq:variation_of_constants} en~\eqref{eq:ss_output_cont} se obtiene $\vy(t)$.
+
+Finalmente, para establecer unicidad, supóngase que $\vx_1(t)$ y $\vx_2(t)$ son dos soluciones con $\vx_1(t_0) = \vx_2(t_0) = \vx_0$. Su diferencia $\mathbf{w}(t) = \vx_1(t) - \vx_2(t)$ verifica $\dot{\mathbf{w}}(t) = \mA\mathbf{w}(t)$ con $\mathbf{w}(t_0) = \vzero$. Entonces $\frac{d}{dt}\bigl(e^{-\mA(t-t_0)}\mathbf{w}(t)\bigr) = \vzero$, luego $e^{-\mA(t-t_0)}\mathbf{w}(t) = \mathbf{w}(t_0) = \vzero$. Por invertibilidad de $e^{-\mA(t-t_0)}$, se concluye $\mathbf{w}(t) = \vzero$ para todo $t$. La unicidad de $\mPsi(t)$ sigue como caso particular por columnas con $\vu \equiv \vzero$.
+\end{proof}
+
+\begin{remark}[Relación con la serie de Peano-Baker]
+Para sistemas lineales variantes en el tiempo $\vxdot(t) = \mA(t)\vx(t)$, la matriz de transición se construye mediante la iteración de Picard (serie de Peano-Baker) $\mPsi(t,t_0) = \mI_n + \int_{t_0}^t \mA(\tau_1)\,d\tau_1 + \int_{t_0}^t \mA(\tau_1)\int_{t_0}^{\tau_1}\mA(\tau_2)\,d\tau_2\,d\tau_1 + \cdots$. Cuando $\mA(t) \equiv \mA$ es constante, la $k$-ésima integral iterada se evalúa exactamente como $\mA^k(t-t_0)^k/k!$, reduciendo la serie de Peano-Baker a la exponencial matricial~\eqref{eq:matrix_exp_series}.
+\end{remark}
+
+\section{Equivalencia Algebraica y Matriz de Transferencia}
+\label{sec:similarity_transfer}
+
+Una misma relación entrada-salida admite infinitas realizaciones en espacio de estados relacionadas mediante cambios de base invertibles en $\Rn$.
+
+\begin{lemma}[Transformación de similitud]
+\label{lem:similarity}
+Sea $\mT \in \Rnn$ cualquier matriz no singular ($\detop\mT \neq 0$) y defínase el nuevo vector de estado $\vz(t) = \mT\vx(t)$. Entonces la realización equivalente que describe la misma dinámica en coordenadas $\vz$ es
+\begin{equation}
+    \tilde{\mA} = \mT\mA\mT^{-1}, \qquad \tilde{\mB} = \mT\mB, \qquad \tilde{\mC} = \mC\mT^{-1}, \qquad \tilde{\mD} = \mD.
+    \label{eq:similarity_transform}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Dado que $\mT$ es constante e invertible, $\vx(t) = \mT^{-1}\vz(t)$ y $\dot{\vz}(t) = \mT\vxdot(t)$. Sustituyendo en~\eqref{eq:ss_state_cont} y~\eqref{eq:ss_output_cont} se obtiene
+\[
+    \dot{\vz}(t) = \mT\bigl(\mA\mT^{-1}\vz(t) + \mB\vu(t)\bigr) = \tilde{\mA}\vz(t) + \tilde{\mB}\vu(t), \qquad
+    \vy(t) = \mC\mT^{-1}\vz(t) + \mD\vu(t) = \tilde{\mC}\vz(t) + \tilde{\mD}\vu(t),
+\]
+lo cual verifica~\eqref{eq:similarity_transform}.
+\end{proof}
+
+Aplicando la transformada unilateral de Laplace a~\eqref{eq:ss_state_cont}--\eqref{eq:ss_output_cont} (donde la serie de Neumann $\sum_{k=0}^\infty \mA^k/s^{k+1}$ converge para $\reop(s) > \|\mA\|$ hacia la resolvente $\mathcal{L}\{e^{\mA t}\} = (s\mI_n - \mA)^{-1}$), resulta
+\begin{equation}
+    \mathbf{Y}(s) = \mC(s\mI_n - \mA)^{-1}\vx(0^-) + \underbrace{\Bigl[\mC(s\mI_n - \mA)^{-1}\mB + \mD\Bigr]}_{\mG(s)}\mathbf{U}(s),
+    \label{eq:transfer_matrix}
+\end{equation}
+siendo $\mG(s) \in \mathbb{C}^{p\times m}$ la matriz de funciones de transferencia y $\Delta(s) = \detop(s\mI_n - \mA)$ el polinomio característico. La expansión de Laurent alrededor de $s = \infty$ revela los parámetros de Markov del sistema: $\mG(s) = \mD + \sum_{k=0}^{\infty} \mC\mA^k\mB\, s^{-(k+1)}$, de modo que $\lim_{s\to\infty}\mG(s) = \mD$.
+
+\begin{corollary}[Invariancia espectral y de la matriz de transferencia]
+\label{cor:invariance}
+Toda transformación de similitud~\eqref{eq:similarity_transform} preserva el polinomio característico, el espectro $\spec(\mA)$ y la matriz de transferencia $\mG(s)$.
+\end{corollary}
+
+\begin{proof}
+Por multiplicatividad del determinante,
+\[
+    \detop(s\mI_n - \tilde{\mA}) = \detop\bigl(\mT(s\mI_n - \mA)\mT^{-1}\bigr) = \detop(\mT)\detop(s\mI_n - \mA)\detop(\mT)^{-1} = \detop(s\mI_n - \mA),
+\]
+luego $\spec(\tilde{\mA}) = \spec(\mA)$ con iguales multiplicidades algebraicas. Análogamente, para todo $s \notin \spec(\mA)$,
+\begin{align*}
+    \tilde{\mG}(s) &= \tilde{\mC}(s\mI_n - \tilde{\mA})^{-1}\tilde{\mB} + \tilde{\mD}
+    = \mC\mT^{-1}\bigl[\mT(s\mI_n - \mA)\mT^{-1}\bigr]^{-1}\mT\mB + \mD \\
+    &= \mC\mT^{-1}\mT(s\mI_n - \mA)^{-1}\mT^{-1}\mT\mB + \mD = \mG(s). \qedhere
+\end{align*}
+\end{proof}

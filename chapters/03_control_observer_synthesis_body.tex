@@ -1,0 +1,165 @@
+% =============================================================================
+% TATTO-04 — CAPÍTULO 3: CONTROL, OBSERVADOR Y PRINCIPIO DE SEPARACIÓN
+% =============================================================================
+\IfFileExists{figures/tikz/master_state_space_mimo.tex}{%
+    \def\MasterStateSpacePath{figures/tikz/master_state_space_mimo}%
+}{%
+    \def\MasterStateSpacePath{../figures/tikz/master_state_space_mimo}%
+}
+
+\chapter[Control, Observador y Separación]{Síntesis de Control, Observador de Luenberger y Principio de Separación}
+\label{chap:control_observer_synthesis}
+
+Cuando el par $(\mA,\mB)$ es controlable, el teorema fundamental de Wonham~\cite{wonham1967} garantiza que existe una matriz de realimentación $\mK\in\Rmn$ capaz de asignar arbitrariamente el conjunto de polos de $\mAcl = \mA - \mB\mK$ (respetando simetría compleja conjugada para ganancias reales). Dado que en aplicaciones industriales rara vez se mide todo el vector de estado $\vx(t)$, se acopla un observador determinista de orden completo de Luenberger~\cite{luenberger1964,luenberger1966,luenberger1971}.
+
+\section{Asignación de Polos y Observador con Transmisión Directa}
+\label{sec:pole_placement_observer}
+
+Para sistemas SISO controlables ($m=1$), incluyendo multiplicidades arbitrarias (polos reales repetidos), la fórmula cerrada de Ackermann~\cite{ackermann1972} determina exactamente $\mK\in\mathbb{R}^{1\times n}$:
+\begin{equation}
+    \mK = \mathbf{e}_n^\tr\,\calC^{-1}\,\phi_c(\mA), \qquad
+    \mathbf{e}_n^\tr = [0\;\cdots\;0\;1],
+    \label{eq:ackermann_k}
+\end{equation}
+donde $\phi_c(s) = \prod_{i=1}^n(s - p_i^c)$ es el polinomio característico deseado del regulador. Para sistemas MIMO ($m > 1$), la ganancia no es única y la libertad adicional se explota mediante el algoritmo numéricamente robusto de Kautsky, Nichols y Van Dooren~\cite{kautsky1985} (minimización del número de condición de los autovectores de $\mA-\mB\mK$).
+
+En el observador de Luenberger de orden completo con planta general $\mD\neq\vzero$, la salida predicha incorpora explícitamente el término de transmisión directa conocido $\mD\vu(t)$~\cite{friedland1986,ogata2010}:
+\begin{align}
+    \vyhat(t) &= \mC\vxhat(t) + \mD\vu(t), \label{eq:obs_yhat} \\
+    \vey(t)   &= \vy(t) - \vyhat(t) = \bigl(\mC\vx(t)+\mD\vu(t)\bigr) - \bigl(\mC\vxhat(t)+\mD\vu(t)\bigr) = \mC\vxtilde(t), \label{eq:obs_innovation} \\
+    \vxhatdot(t) &= \mA\vxhat(t) + \mB\vu(t) + \mL\vey(t)
+                 = (\mA - \mL\mC)\vxhat(t) + (\mB - \mL\mD)\vu(t) + \mL\vy(t), \label{eq:obs_dyn}
+\end{align}
+donde $\vxtilde(t) = \vx(t) - \vxhat(t)$ es el error de estimación y $\mL\in\Rnp$ es la matriz de ganancia del observador. La cancelación idéntica de $\mD\vu(t)$ en la innovación~\eqref{eq:obs_innovation} produce una ecuación de error autónoma:
+\begin{equation}
+    \vxtildedot(t) = \vxdot(t) - \vxhatdot(t) = (\mA - \mL\mC)\vxtilde(t).
+    \label{eq:obs_error_dyn}
+\end{equation}
+Por el Corolario~\ref{cor:duality}, si $(\mA,\mC)$ es observable, la asignación de $\spec(\mA-\mL\mC)$ se resuelve aplicando el algoritmo de asignación de polos al par dual $(\mA^\tr,\mC^\tr)$ y transponiendo el resultado: $\mL = \mK_{\mathrm{dual}}^\tr$.
+
+\section{Factibilidad y Fórmula Exacta del Prefiltro \texorpdfstring{$\mN$ ($\mD\neq\vzero$)}{N (D != 0)}}
+\label{sec:prefilter_lemma}
+
+Considérese la ley de control por realimentación de estado estimado con prefiltro de referencia $\mN\in\Rmp$ (caso cuadrado $m=p$; véase también la formulación de ganancia de prealimentación en~\cite{astrom2021}):
+\begin{equation}
+    \vu(t) = \mN\vr(t) - \mK\vxhat(t).
+    \label{eq:control_law}
+\end{equation}
+
+\begin{lemma}[Existencia y expresión exacta del prefiltro $\mN$ con $\mD\neq\vzero$]
+\label{lem:prefilter}
+Supóngase $m = p$, con $\mAcl = \mA - \mB\mK$ y $\mAobs = \mA - \mL\mC$ matrices estrictamente Hurwitz. Para toda referencia constante $\vr(t) \equiv \vr \in \Rp$, existe una única matriz $\mN\in\Rmp$ que garantiza seguimiento asintótico sin error estacionario ($\lim_{t\to\infty}\vy(t) = \vr$) si y solo si la matriz de sistema de Rosenbrock en $s = 0$~\cite{kailath1980,franklin2019},
+\begin{equation}
+    \mP(0) = \begin{bmatrix}\mA & \mB \\ \mC & \mD\end{bmatrix} \in \mathbb{R}^{(n+p)\times(n+p)},
+    \label{eq:rosenbrock_p0}
+\end{equation}
+es no singular (es decir, el sistema carece de ceros invariantes o de transmisión en $s = 0$). En tal caso,
+\begin{equation}
+    \mN = \Bigl[\mD - (\mC - \mD\mK)(\mA - \mB\mK)^{-1}\mB\Bigr]^{-1} = \mNu + \mK\mNx,
+    \label{eq:prefilter_exact}
+\end{equation}
+donde $[\mNx^\tr\;\;\mNu^\tr]^\tr$ es la única solución del sistema lineal $\mP(0)\left[\begin{smallmatrix}\mNx\\\mNu\end{smallmatrix}\right] = \left[\begin{smallmatrix}\vzero\\\mI_p\end{smallmatrix}\right]$. En particular, cuando $\mD = \vzero$,~\eqref{eq:prefilter_exact} se reduce a $\mN = -\bigl[\mC(\mA - \mB\mK)^{-1}\mB\bigr]^{-1}$.
+\end{lemma}
+
+\begin{proof}
+Dado que $\mAcl$ y $\mAobs$ son Hurwitz, por la estructura triangular superior por bloques del sistema aumentado (Teorema~\ref{thm:separation}), $\mAaug$ es Hurwitz; en consecuencia, toda trayectoria $(\vx(t),\vxtilde(t))$ converge exponencialmente al único punto de equilibrio estacionario $(\vx_{ss},\vzero)$, donde $(\vx_{ss},\vu_{ss},\vy_{ss})$ satisface $\vu_{ss} = \mN\vr - \mK\vx_{ss}$, $\vzero = \mAcl\vx_{ss} + \mB\mN\vr$ y $\vy_{ss} = (\mC - \mD\mK)\vx_{ss} + \mD\mN\vr$. Al ser $\mAcl$ Hurwitz (invertible), se despeja $\vx_{ss} = -\mAcl^{-1}\mB\mN\vr$ y se obtiene
+\[
+    \vy_{ss} = \underbrace{\Bigl[\mD - (\mC - \mD\mK)\mAcl^{-1}\mB\Bigr]}_{\mH_0}\mN\vr.
+\]
+Por ende, existe un único $\mN$ tal que $\mH_0\mN = \mI_p$ si y solo si $\detop\mH_0 \neq 0$. Considérese la factorización exacta
+\[
+    \begin{bmatrix}\mAcl & \mB \\ \mC - \mD\mK & \mD\end{bmatrix}
+    = \begin{bmatrix}\mA & \mB \\ \mC & \mD\end{bmatrix}
+      \begin{bmatrix}\mI_n & \vzero \\ -\mK & \mI_p\end{bmatrix}.
+\]
+El segundo factor tiene determinante unitario, y aplicando el complemento de Schur al primer factor (con $\mAcl$ invertible) se deduce
+\[
+    \detop\mP(0) = \detop(\mAcl)\cdot\detop\!\bigl(\mD - (\mC - \mD\mK)\mAcl^{-1}\mB\bigr) = \detop(\mAcl)\cdot\detop\mH_0.
+\]
+Como $\detop(\mAcl)\neq 0$, resulta $\detop\mH_0\neq 0 \iff \detop\mP(0)\neq 0$, y entonces $\mN = \mH_0^{-1}$. Finalmente, si $\mP(0)[\mNx^\tr\;\;\mNu^\tr]^\tr = [\vzero^\tr\;\;\mI_p]^\tr$, entonces $\mA\mNx + \mB\mNu = \vzero$ y $\mC\mNx + \mD\mNu = \mI_p$. Reescribiendo $\mA\mNx + \mB\mNu = \mAcl\mNx + \mB(\mNu + \mK\mNx) = \vzero$ se obtiene $\mNx = -\mAcl^{-1}\mB(\mNu+\mK\mNx)$, y sustituyendo en la segunda ecuación:
+\[
+    \mI_p = (\mC - \mD\mK)\mNx + \mD(\mNu + \mK\mNx) = \mH_0(\mNu + \mK\mNx),
+\]
+probando que $\mN = \mH_0^{-1} = \mNu + \mK\mNx$.
+\end{proof}
+
+\begin{remark}[Sesgo por omisión del término $-\mD\mK$]
+Cuando $\mD\mK(\mA-\mB\mK)^{-1}\mB \neq \vzero$ y la matriz simplificada $\mH_{\mathrm{ing}} = -\bigl[\mC(\mA-\mB\mK)^{-1}\mB - \mD\bigr]$ es invertible, la fórmula errónea $\mN_{\mathrm{ing}} = \mH_{\mathrm{ing}}^{-1}$ omite el acoplamiento $+\mD\mK(\mA-\mB\mK)^{-1}\mB$ presente en $\mH_0$. Como $\mH_0\mN_{\mathrm{ing}} - \mI_p = \mD\mK(\mA-\mB\mK)^{-1}\mB\,\mH_{\mathrm{ing}}^{-1} \neq \vzero$, se induce un error estacionario asintótico ($t\to\infty$) no nulo para toda referencia $\vr$ fuera del núcleo de dicha matriz de sesgo. Este fenómeno se cuantifica numéricamente en el Capítulo~\ref{chap:computational_validation} para las Plantas~2 y~3.
+\end{remark}
+
+\section{Principio de Separación}
+\label{sec:separation_principle}
+
+\begin{theorem}[Principio de separación~\cite{luenberger1971,chen2013}]
+\label{thm:separation}
+Considérese la interconexión cerrada formada por la planta~\eqref{eq:ss_state_cont}--\eqref{eq:ss_output_cont}, el observador de Luenberger~\eqref{eq:obs_yhat}--\eqref{eq:obs_dyn} y la ley de control~\eqref{eq:control_law}. Entonces:
+\begin{enumerate}
+    \item El espectro del sistema aumentado de orden $2n$ se descompone exactamente como
+    \begin{equation}
+        \spec(\mAaug) = \spec(\mA - \mB\mK) \cup \spec(\mA - \mL\mC)
+        \label{eq:separation_spectrum}
+    \end{equation}
+    (contando multiplicidades algebraicas), permitiendo diseñar $\mK$ y $\mL$ de manera completamente independiente.
+    \item La matriz de transferencia entrada-salida desde $\vr(s)$ hasta $\vy(s)$ es
+    \begin{equation}
+        \mT_{ry}(s) = (\mC - \mD\mK)\bigl(s\mI_n - \mA + \mB\mK\bigr)^{-1}\mB\mN + \mD\mN,
+        \label{eq:separation_tf}
+    \end{equation}
+    idéntica a la de realimentación de estado completo e invariante frente a la elección de $\mL$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+En las coordenadas físicas $(\vx,\vxhat)$, sustituyendo $\vu = \mN\vr - \mK\vxhat$ en~\eqref{eq:ss_state_cont},~\eqref{eq:ss_output_cont} y~\eqref{eq:obs_dyn} (donde los términos $\pm\mL\mD\vu$ se cancelan mutuamente) se obtiene
+\[
+    \begin{bmatrix}\vxdot \\ \vxhatdot\end{bmatrix}
+    = \underbrace{\begin{bmatrix}\mA & -\mB\mK \\ \mL\mC & \mA - \mB\mK - \mL\mC\end{bmatrix}}_{\mathbf{A}_{xh}}
+      \begin{bmatrix}\vx \\ \vxhat\end{bmatrix}
+      + \begin{bmatrix}\mB\mN \\ \mB\mN\end{bmatrix}\vr(t),
+    \qquad
+    \vy(t) = \begin{bmatrix}\mC & -\mD\mK\end{bmatrix}\begin{bmatrix}\vx \\ \vxhat\end{bmatrix} + \mD\mN\vr(t).
+\]
+Aplíquese la transformación de similitud involutiva ($\mathbf{T}_{\mathrm{sep}}^{-1} = \mathbf{T}_{\mathrm{sep}}$)
+\[
+    \begin{bmatrix}\vx \\ \vxtilde\end{bmatrix}
+    = \underbrace{\begin{bmatrix}\mI_n & \vzero \\ \mI_n & -\mI_n\end{bmatrix}}_{\mathbf{T}_{\mathrm{sep}}}
+      \begin{bmatrix}\vx \\ \vxhat\end{bmatrix}.
+\]
+El cálculo matricial directo produce
+\begin{align}
+    \mAaug &= \mathbf{T}_{\mathrm{sep}}\mathbf{A}_{xh}\mathbf{T}_{\mathrm{sep}}
+    = \begin{bmatrix}\mI_n & \vzero \\ \mI_n & -\mI_n\end{bmatrix}
+      \begin{bmatrix}\mA & -\mB\mK \\ \mL\mC & \mA - \mB\mK - \mL\mC\end{bmatrix}
+      \begin{bmatrix}\mI_n & \vzero \\ \mI_n & -\mI_n\end{bmatrix} \nonumber \\
+    &= \begin{bmatrix}\mA - \mB\mK & \mB\mK \\ \vzero & \mA - \mL\mC\end{bmatrix}, \label{eq:a_aug_block} \\
+    \mathbf{B}_{\mathrm{aug}} &= \mathbf{T}_{\mathrm{sep}}\begin{bmatrix}\mB\mN \\ \mB\mN\end{bmatrix} = \begin{bmatrix}\mB\mN \\ \vzero\end{bmatrix}, \qquad
+    \mathbf{C}_{\mathrm{aug}} = \begin{bmatrix}\mC & -\mD\mK\end{bmatrix}\mathbf{T}_{\mathrm{sep}} = \begin{bmatrix}\mC - \mD\mK & \mD\mK\end{bmatrix}. \label{eq:bc_aug_block}
+\end{align}
+Por el Corolario~\ref{cor:invariance} y el determinante de una matriz triangular superior por bloques,
+\[
+    \detop(s\mI_{2n} - \mathbf{A}_{xh}) = \detop(s\mI_{2n} - \mAaug)
+    = \detop\bigl(s\mI_n - (\mA - \mB\mK)\bigr)\cdot\detop\bigl(s\mI_n - (\mA - \mL\mC)\bigr),
+\]
+demostrando~\eqref{eq:separation_spectrum}. Finalmente, aplicando~\eqref{eq:transfer_matrix} a la realización aumentada~\eqref{eq:a_aug_block}--\eqref{eq:bc_aug_block} y explotando que la inversa de una matriz triangular superior por bloques mantiene el bloque inferior izquierdo nulo,
+\begin{align*}
+    \mT_{ry}(s) &= \begin{bmatrix}\mC - \mD\mK & \mD\mK\end{bmatrix}
+    \begin{bmatrix}(s\mI_n - \mAcl)^{-1} & \star \\ \vzero & (s\mI_n - \mAobs)^{-1}\end{bmatrix}
+    \begin{bmatrix}\mB\mN \\ \vzero\end{bmatrix} + \mD\mN \\
+    &= (\mC - \mD\mK)(s\mI_n - \mAcl)^{-1}\mB\mN + \mD\mN,
+\end{align*}
+lo cual prueba~\eqref{eq:separation_tf} (los modos del observador son cancelados por incontrolabilidad desde $\vr$, aunque siguen influyendo en la respuesta a $\vxtilde(0)\neq\vzero$).
+\end{proof}
+
+\section{Arquitectura Vectorial Universal (MIMO/SISO)}
+\label{sec:master_diagram}
+
+La Figura~\ref{fig:master_state_space_mimo} consolida en un único plano monocromático ortogonal Manhattan —construido con capas PGF explícitas siguiendo el manual oficial de TikZ/PGF~\cite{pgf2023}— el universo completo de la arquitectura de control en espacio de estados: ley de control con prefiltro exacto $\mN$, planta física LTI general $(\mA,\mB,\mC,\mD)$, observador de Luenberger con cancelación explícita de $\mD\vu(t)$, panel de dimensiones paramétricas, matriz aumentada de separación, criterios estructurales (Kalman, PBH, Lyapunov) y reducciones canónicas (SISO, $\mD=\vzero$, estado medible $\vxhat\equiv\vx$ y lazo abierto).
+
+\begin{landscape}
+\begin{figure}[p]
+    \centering
+    \includegraphics[height=0.80\textheight, width=0.98\linewidth, keepaspectratio]{\MasterStateSpacePath.pdf}
+    \caption{Diagrama Universal de Espacio de Estados (MIMO/SISO) con Control por Realimentación de Estados Estimados y Observador de Luenberger para el caso general $\mD\neq\vzero$. Arquitectura de cuatro capas PGF (\texttt{chassis}, \texttt{background}, \texttt{main}, \texttt{foreground}), ruteo 100\,\% ortogonal Manhattan y parametrización íntegramente simbólica (compilable en modo \texttt{standalone} bajo LuaLaTeX).}
+    \label{fig:master_state_space_mimo}
+\end{figure}
+\end{landscape}

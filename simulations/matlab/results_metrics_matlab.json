@@ -1,0 +1,147 @@
+{
+  "metadata": {
+    "project": "TATTO-04",
+    "engine": "MATLAB 26.2.0.3386108 (R2026b) (core ode45/expm/eig/rank/kron)",
+    "ode_method": "ode45 (RelTol=1e-10, AbsTol=1e-12)",
+    "cross_val_threshold": 1E-6
+  },
+  "plants": {
+    "plant_1_siso_d0": {
+      "dims": {
+        "n": 2,
+        "m": 1,
+        "p": 1
+      },
+      "kalman_rank_C": 2,
+      "kalman_rank_O": 2,
+      "controllable": true,
+      "observable": true,
+      "stabilizable": true,
+      "detectable": true,
+      "is_hurwitz": true,
+      "gramian_finite_wc_eigs": [
+        0.22872196802455158,
+        0.445238434594873
+      ],
+      "gramian_finite_wc_py_diff": 7.4940054162198066E-16,
+      "gramian_infinite": {
+        "exists": true,
+        "wc_min_eig": 0.41666666666666669,
+        "wo_min_eig": 0.32214053170817886,
+        "lyap_res_c": 0,
+        "lyap_res_o": 0
+      },
+      "status": "PASS",
+      "prefilter_py_diff": 0,
+      "ctrl_pole_placement_err": 4.9650683064945462E-16,
+      "obs_pole_placement_err": 1.4210854715202004E-14,
+      "separation_spectrum_err": 0,
+      "feedthrough_cancel_err": 0,
+      "ss_tracking_err_inf": 2.9255454947474391E-8,
+      "max_abs_diff_y_vs_python": 2.5013324744804777E-11,
+      "max_abs_diff_xtilde_vs_python": 4.7175230388774025E-10,
+      "xtilde_norm_final": 7.5584985048237491E-18
+    },
+    "plant_2_siso_d_nonzero": {
+      "dims": {
+        "n": 3,
+        "m": 1,
+        "p": 1
+      },
+      "kalman_rank_C": 3,
+      "kalman_rank_O": 3,
+      "controllable": true,
+      "observable": true,
+      "stabilizable": true,
+      "detectable": true,
+      "is_hurwitz": true,
+      "gramian_finite_wc_eigs": [
+        0.0067268990998567511,
+        0.12286777540652284,
+        0.24440588453057363
+      ],
+      "gramian_finite_wc_py_diff": 5.2735593669694936E-16,
+      "gramian_infinite": {
+        "exists": true,
+        "wc_min_eig": 0.12499999999999996,
+        "wo_min_eig": 0.007642532691323015,
+        "lyap_res_c": 1.029371515945117E-16,
+        "lyap_res_o": 6.0809419444881176E-16
+      },
+      "status": "PASS",
+      "prefilter_py_diff": 0,
+      "ctrl_pole_placement_err": 4.8714495104462685E-8,
+      "obs_pole_placement_err": 2.7559288184875186E-10,
+      "separation_spectrum_err": 0,
+      "feedthrough_cancel_err": 4.4408920985006262E-16,
+      "ss_tracking_err_inf": 3.8641594581889649E-6,
+      "max_abs_diff_y_vs_python": 2.8210302982500934E-9,
+      "max_abs_diff_xtilde_vs_python": 1.9072157186883487E-9,
+      "xtilde_norm_final": 8.4658253073223314E-15
+    },
+    "plant_3_mimo_coupled": {
+      "dims": {
+        "n": 4,
+        "m": 2,
+        "p": 2
+      },
+      "kalman_rank_C": 4,
+      "kalman_rank_O": 4,
+      "controllable": true,
+      "observable": true,
+      "stabilizable": true,
+      "detectable": true,
+      "is_hurwitz": true,
+      "gramian_finite_wc_eigs": [
+        0.08454229333306619,
+        0.13123329379712187,
+        0.3153491041731501,
+        0.49123832894135344
+      ],
+      "gramian_finite_wc_py_diff": 1.8873791418627661E-15,
+      "gramian_infinite": {
+        "exists": true,
+        "wc_min_eig": 0.12654547238560476,
+        "wo_min_eig": 0.13441945799625063,
+        "lyap_res_c": 3.1514378635104395E-16,
+        "lyap_res_o": 4.5352984252478554E-16
+      },
+      "status": "PASS",
+      "prefilter_py_diff": 1.9484335006297032E-15,
+      "ctrl_pole_placement_err": 1.4210854715202004E-14,
+      "obs_pole_placement_err": 7.2377952520241706E-9,
+      "separation_spectrum_err": 3.8191672047105385E-14,
+      "feedthrough_cancel_err": 1.1102230246251565E-16,
+      "ss_tracking_err_inf": 9.2094724868374556E-7,
+      "max_abs_diff_y_vs_python": 1.3125633913091406E-10,
+      "max_abs_diff_xtilde_vs_python": 1.2647152769496017E-10,
+      "xtilde_norm_final": 2.5452926944594147E-16
+    },
+    "plant_4_degen_uncontrollable": {
+      "dims": {
+        "n": 3,
+        "m": 1,
+        "p": 1
+      },
+      "kalman_rank_C": 2,
+      "kalman_rank_O": 3,
+      "controllable": false,
+      "observable": true,
+      "stabilizable": false,
+      "detectable": true,
+      "is_hurwitz": false,
+      "gramian_finite_wc_eigs": [
+        0,
+        0.013826639075739111,
+        0.71066013869616262
+      ],
+      "gramian_finite_wc_py_diff": 2.6645352591003757E-14,
+      "gramian_infinite": {
+        "exists": false,
+        "reason": "Matrix A is not strictly Hurwitz (contains eigenvalue with Re(lambda) >= -1e-12)."
+      },
+      "status": "REJECTED_AS_EXPECTED"
+    }
+  },
+  "overall_status": "PASS"
+}

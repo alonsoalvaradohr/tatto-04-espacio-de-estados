@@ -1,0 +1,153 @@
+% =============================================================================
+% TATTO-04 — CAPÍTULO 2: PROPIEDADES ESTRUCTURALES
+% =============================================================================
+\chapter[Propiedades Estructurales]{Controlabilidad, Observabilidad y Gramianos}
+\label{chap:structural_properties}
+
+Las propiedades estructurales introducidas por Kalman~\cite{kalman1960,kalman1963} determinan si es matemáticamente factible gobernar la trayectoria interna mediante $\vu(t)$ y reconstruirla a partir de $\vy(t)$, independientemente de cualquier elección particular de ganancias o algoritmos de síntesis.
+
+\section{Definiciones Fundamentales}
+\label{sec:struct_defs}
+
+\begin{definition}[Controlabilidad y observabilidad]
+Considérese el sistema LTI~\eqref{eq:ss_state_cont}--\eqref{eq:ss_output_cont}.
+\begin{enumerate}
+    \item El par $(\mA,\mB)$ es \emph{completamente controlable} si para todo par de estados $\vx_0, \vx_1 \in \Rn$ y todo horizonte finito $t_1 > 0$ existe una entrada continua a trozos $\vu:[0,t_1]\to\Rm$ tal que la solución~\eqref{eq:variation_of_constants} con $\vx(0)=\vx_0$ alcanza $\vx(t_1)=\vx_1$.
+    \item El par $(\mA,\mC)$ es \emph{completamente observable} si para todo horizonte finito $t_1 > 0$, el estado inicial $\vx(0)=\vx_0$ queda determinado de forma única a partir del conocimiento exacto de $\vu(t)$ y $\vy(t)$ sobre $[0,t_1]$.
+\end{enumerate}
+\end{definition}
+
+Para la síntesis de estabilidad asintótica bastan versiones debilitadas: el par $(\mA,\mB)$ es \emph{estabilizable} si todo modo no controlable es estrictamente estable ($\reop(\lambda)<0$), y $(\mA,\mC)$ es \emph{detectable} si todo modo no observable es estrictamente estable~\cite{chen2013,antsaklis2006}.
+
+\section{Criterio de Rango de Kalman}
+\label{sec:kalman_rank}
+
+Defínanse la matriz de controlabilidad $\calC \in \mathbb{R}^{n\times nm}$ y la matriz de observabilidad $\calO \in \mathbb{R}^{np\times n}$:
+\begin{equation}
+    \calC = \begin{bmatrix}\mB & \mA\mB & \cdots & \mA^{n-1}\mB\end{bmatrix}, \qquad
+    \calO = \begin{bmatrix}\mC \\ \mC\mA \\ \vdots \\ \mC\mA^{n-1}\end{bmatrix}
+          = \begin{bmatrix}\mC^\tr & (\mC\mA)^\tr & \cdots & (\mC\mA^{n-1})^\tr\end{bmatrix}^\tr.
+    \label{eq:kalman_matrices}
+\end{equation}
+
+\begin{theorem}[Criterio de rango de Kalman~\cite{kalman1960}]
+\label{thm:kalman}
+El par $(\mA,\mB)$ es completamente controlable si y solo si $\rankop(\calC) = n$. Dualmente, el par $(\mA,\mC)$ es completamente observable si y solo si $\rankop(\calO) = n$.
+\end{theorem}
+
+\begin{proof}
+Se demuestra primero la parte de controlabilidad empleando el teorema de Cayley-Hamilton y el Gramiano de horizonte finito
+\[
+    \mWc(t_1) = \int_0^{t_1} e^{\mA\tau}\mB\mB^\tr e^{\mA^\tr\tau}\,d\tau \in \Rnn, \qquad t_1 > 0.
+\]
+Por el teorema de Cayley-Hamilton, el polinomio característico $\Delta(s) = s^n + c_1 s^{n-1} + \cdots + c_n$ anula a $\mA$, es decir $\mA^n = -c_1\mA^{n-1} - \cdots - c_n\mI_n$. Por inducción, toda potencia $\mA^j$ se expresa como $\mA^j = \sum_{k=0}^{n-1}\beta_{j,k}\mA^k$ con $|\beta_{j,k}| \le (1+c_{\max})^{\max(0,j-n+1)}$, donde $c_{\max}=\max_{1\le i\le n}|c_i|$. Sustituyendo en la serie~\eqref{eq:matrix_exp_series}, cada serie escalar $\alpha_k(\tau) = \sum_{j=0}^{\infty}\beta_{j,k}\tau^j/j!$ converge absoluta y uniformemente en todo compacto de $\mathbb{R}$, obteniéndose funciones analíticas en $\mathbb{R}$ tales que
+\begin{equation}
+    e^{\mA\tau} = \sum_{k=0}^{n-1} \alpha_k(\tau)\mA^k \qquad \forall\tau\in\mathbb{R}.
+    \label{eq:ch_expm}
+\end{equation}
+
+\emph{Suficiencia ($\rankop\calC = n \implies$ controlable):} La matriz $\mWc(t_1)$ es simétrica semidefinida positiva pues $\mathbf{v}^\tr\mWc(t_1)\mathbf{v} = \int_0^{t_1}\|\mB^\tr e^{\mA^\tr\tau}\mathbf{v}\|_2^2\,d\tau \ge 0$. Supóngase que $\mathbf{v}^\tr\mWc(t_1)\mathbf{v} = 0$ para cierto $\mathbf{v}\in\Rn$. Por continuidad y no negatividad del integrando, $\mathbf{v}^\tr e^{\mA\tau}\mB = \vzero^\tr$ para todo $\tau\in[0,t_1]$. Derivando sucesivamente $k = 0,1,\dots,n-1$ veces respecto a $\tau$ y evaluando en $\tau=0$ se obtiene $\mathbf{v}^\tr\mA^k\mB = \vzero^\tr$, esto es, $\mathbf{v}^\tr\calC = \vzero^\tr$. Al tener $\calC$ rango fila completo $n$, necesariamente $\mathbf{v}=\vzero$; por tanto $\mWc(t_1) \succ 0$ es invertible. Dados $\vx_0,\vx_1\in\Rn$ cualesquiera, la entrada explícita de energía mínima
+\[
+    \vu(\tau) = \mB^\tr e^{\mA^\tr(t_1-\tau)}\mWc(t_1)^{-1}\bigl(\vx_1 - e^{\mA t_1}\vx_0\bigr), \qquad \tau\in[0,t_1],
+\]
+es continua y, al sustituirla en~\eqref{eq:variation_of_constants} junto con el cambio de variable $\eta = t_1 - \tau$, produce
+\[
+    \vx(t_1) = e^{\mA t_1}\vx_0 + \left(\int_0^{t_1} e^{\mA\eta}\mB\mB^\tr e^{\mA^\tr\eta}\,d\eta\right)\mWc(t_1)^{-1}\bigl(\vx_1 - e^{\mA t_1}\vx_0\bigr) = \vx_1.
+\]
+
+\emph{Necesidad (controlable $\implies \rankop\calC = n$):} Por contrapositiva, si $\rankop\calC < n$ existe $\mathbf{v}\in\Rn\setminus\{\vzero\}$ tal que $\mathbf{v}^\tr\calC = \vzero^\tr$, es decir, $\mathbf{v}^\tr\mA^k\mB = \vzero^\tr$ para $k=0,\dots,n-1$. Aplicando~\eqref{eq:ch_expm}, para toda entrada $\vu(\cdot)$ y $\vx_0=\vzero$,
+\[
+    \mathbf{v}^\tr\vx(t_1) = \int_0^{t_1}\sum_{k=0}^{n-1}\alpha_k(t_1-\tau)\underbrace{\mathbf{v}^\tr\mA^k\mB}_{\vzero^\tr}\vu(\tau)\,d\tau = 0.
+\]
+En consecuencia, el estado $\vx_1 = \mathbf{v}$ (que cumple $\mathbf{v}^\tr\vx_1 = \|\mathbf{v}\|_2^2 > 0$) es inalcanzable desde el origen, por lo que $(\mA,\mB)$ no es controlable.
+
+Para la observabilidad, conocida la entrada $\vu(t)$, la respuesta forzada $\vy_f(t) = \int_0^t \mC e^{\mA(t-\tau)}\mB\vu(\tau)\,d\tau + \mD\vu(t)$ puede sustraerse de $\vy(t)$, reduciendo la cuestión a determinar $\vx_0$ a partir de $\bar{\vy}(\tau) = \vy(\tau)-\vy_f(\tau) = \mC e^{\mA\tau}\vx_0$ en $[0,t_1]$. Por linealidad, $\vx_0$ es único si y solo si $\mC e^{\mA\tau}\vx_0 = \vzero$ para todo $\tau\in[0,t_1]$ implica $\vx_0 = \vzero$. Definiendo $\mWo(t_1) = \int_0^{t_1} e^{\mA^\tr\tau}\mC^\tr\mC e^{\mA\tau}\,d\tau$, esta condición equivale a $\vx_0^\tr\mWo(t_1)\vx_0 = 0 \implies \vx_0 = \vzero$. Repitiendo el argumento con~\eqref{eq:ch_expm} y derivadas en $\tau=0$, $\mC e^{\mA\tau}\vx_0 \equiv \vzero \iff \calO\vx_0 = \vzero$, de modo que la unicidad de $\vx_0$ equivale exactamente a $\ker\calO = \{\vzero\}$, es decir, $\rankop(\calO) = n$.
+\end{proof}
+
+\section{Test Modal de Popov-Belevitch-Hautus (PBH)}
+\label{sec:pbh}
+
+A diferencia del criterio global de Kalman —numéricamente mal condicionado para potencias altas de $\mA$—, el test modal de Hautus~\cite{hautus1969} identifica de forma selectiva \emph{qué modos propios} pierden controlabilidad u observabilidad.
+
+\begin{theorem}[Test modal PBH~\cite{hautus1969}]
+\label{thm:pbh}
+El par $(\mA,\mB)$ es completamente controlable si y solo si
+\begin{equation}
+    \rankop\begin{bmatrix}\lambda\mI_n - \mA & \mB\end{bmatrix} = n \qquad \forall\lambda\in\spec(\mA).
+    \label{eq:pbh_ctrl}
+\end{equation}
+Dualmente, el par $(\mA,\mC)$ es completamente observable si y solo si
+\begin{equation}
+    \rankop\begin{bmatrix}\lambda\mI_n - \mA \\ \mC\end{bmatrix} = n \qquad \forall\lambda\in\spec(\mA).
+    \label{eq:pbh_obs}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Se prueba la equivalencia de~\eqref{eq:pbh_ctrl} con el Teorema~\ref{thm:kalman} por contrapositiva en ambas direcciones.
+
+\emph{($\Leftarrow$) Contrapositiva de suficiencia (si $(\mA,\mB)$ no es controlable, falla~\eqref{eq:pbh_ctrl}):} Sea $\mathcal{R} = \operatorname{Im}(\calC) \subsetneq \Rn$, de dimensión $r < n$. Por Cayley-Hamilton, $\mA\mathcal{R}\subseteq\mathcal{R}$ y evidentemente $\operatorname{Im}(\mB)\subseteq\mathcal{R}$. Elíjase una matriz ortogonal $\mathbf{V} = [\mathbf{V}_1\;\;\mathbf{V}_2]\in\Rnn$ tal que las columnas de $\mathbf{V}_1\in\mathbb{R}^{n\times r}$ formen una base de $\mathcal{R}$. En la nueva base,
+\[
+    \mathbf{V}^\tr\mA\mathbf{V} = \begin{bmatrix}\mA_{11} & \mA_{12} \\ \vzero & \mA_{22}\end{bmatrix}, \qquad
+    \mathbf{V}^\tr\mB = \begin{bmatrix}\mB_1 \\ \vzero\end{bmatrix},
+\]
+donde $\mA_{22}\in\mathbb{R}^{(n-r)\times(n-r)}$ con $n-r\ge 1$. Como $\mathbb{C}$ es algebraicamente cerrado, $\mA_{22}$ posee al menos un autovalor $\lambda\in\spec(\mA_{22})\subseteq\spec(\mA)$ y un autovector izquierdo no nulo $\mathbf{w}_2\in\mathbb{C}^{n-r}\setminus\{\vzero\}$ tal que $\mathbf{w}_2^\tr\mA_{22} = \lambda\mathbf{w}_2^\tr$. Definiendo $\mathbf{w}^\tr = [\vzero^\tr\;\;\mathbf{w}_2^\tr]\mathbf{V}^\tr \neq \vzero^\tr$, se cumple directamente $\mathbf{w}^\tr\mA = \lambda\mathbf{w}^\tr$ y $\mathbf{w}^\tr\mB = \vzero^\tr$, es decir, $\mathbf{w}^\tr[\lambda\mI_n - \mA\;\;\mB] = \vzero^\tr$. Por tanto $\rankop[\lambda\mI_n - \mA\;\;\mB] < n$.
+
+\emph{($\Rightarrow$) Contrapositiva de necesidad (si falla~\eqref{eq:pbh_ctrl}, $(\mA,\mB)$ no es controlable):} Supóngase que existen $\lambda\in\spec(\mA)$ y $\mathbf{w}\in\mathbb{C}^n\setminus\{\vzero\}$ tales que $\mathbf{w}^\tr[\lambda\mI_n - \mA\;\;\mB] = \vzero^\tr$. Entonces $\mathbf{w}^\tr\mA = \lambda\mathbf{w}^\tr$ y $\mathbf{w}^\tr\mB = \vzero^\tr$. Por inducción sobre $k \ge 0$, $\mathbf{w}^\tr\mA^k\mB = \lambda^k\mathbf{w}^\tr\mB = \vzero^\tr$. Luego $\mathbf{w}^\tr\calC = \vzero^\tr$ con $\mathbf{w}\neq\vzero$, implicando $\rankop(\calC) < n$ (obsérvese que $\rankop_{\mathbb{C}}(\calC)=\rankop_{\mathbb{R}}(\calC)$ para matrices reales). La afirmación~\eqref{eq:pbh_obs} se sigue de aplicar~\eqref{eq:pbh_ctrl} al par transpuesto $(\mA^\tr,\mC^\tr)$.
+\end{proof}
+
+Además, los pares $(\mA,\mB)$ y $(\mA,\mC)$ son estabilizable y detectable, respectivamente, si y solo si~\eqref{eq:pbh_ctrl} y~\eqref{eq:pbh_obs} se satisfacen para todo $\lambda\in\spec(\mA)$ con $\reop(\lambda) \ge 0$.
+
+\section{Gramianos de Horizonte Finito e Infinito y Dualidad}
+\label{sec:gramians_duality}
+
+\begin{lemma}[Gramianos y ecuaciones continuas de Lyapunov]
+\label{lem:gramians}
+Para todo $t_1 > 0$, los Gramianos de horizonte finito
+\begin{equation}
+    \mWc(t_1) = \int_0^{t_1} e^{\mA\tau}\mB\mB^\tr e^{\mA^\tr\tau}\,d\tau, \qquad
+    \mWo(t_1) = \int_0^{t_1} e^{\mA^\tr\tau}\mC^\tr\mC e^{\mA\tau}\,d\tau
+    \label{eq:gram_finite}
+\end{equation}
+siempre existen y son simétricos semidefinidos positivos; además, $\mWc(t_1)\succ 0 \iff (\mA,\mB)$ es controlable y $\mWo(t_1)\succ 0 \iff (\mA,\mC)$ es observable.
+
+Más aún, si $\mA$ es estrictamente Hurwitz ($\reop(\lambda)<0\;\forall\lambda\in\spec(\mA)$), entonces los Gramianos de horizonte infinito $\mWc = \lim_{t_1\to\infty}\mWc(t_1)$ y $\mWo = \lim_{t_1\to\infty}\mWo(t_1)$ existen, son finitos y constituyen las únicas soluciones de las ecuaciones algebraicas continuas de Lyapunov
+\begin{equation}
+    \mA\mWc + \mWc\mA^\tr + \mB\mB^\tr = \vzero, \qquad
+    \mA^\tr\mWo + \mWo\mA + \mC^\tr\mC = \vzero.
+    \label{eq:lyapunov_eqs}
+\end{equation}
+Bajo $\mA$ Hurwitz, $\mWc \succ 0 \iff (\mA,\mB)$ es controlable y $\mWo \succ 0 \iff (\mA,\mC)$ es observable.
+\end{lemma}
+
+\begin{proof}
+Las afirmaciones sobre $\mWc(t_1)$ y $\mWo(t_1)$ quedaron establecidas en la demostración del Teorema~\ref{thm:kalman}. Supóngase ahora que $\mA$ es Hurwitz, y empléese la norma espectral $\|\cdot\|_2$ (submultiplicativa e invariante por transposición, $\|\mathbf{X}^\tr\|_2=\|\mathbf{X}\|_2$). Por la forma canónica de Jordan de $\mA$, existen constantes $M > 0$ y $\alpha > 0$ tales que $\|e^{\mA\tau}\|_2 \le M e^{-\alpha\tau}$ para todo $\tau \ge 0$. En consecuencia,
+\[
+    \bigl\|e^{\mA\tau}\mB\mB^\tr e^{\mA^\tr\tau}\bigr\|_2 \le M^2 \|\mB\|_2^2 e^{-2\alpha\tau},
+\]
+por lo que la integral impropia $\mWc = \int_0^\infty e^{\mA\tau}\mB\mB^\tr e^{\mA^\tr\tau}\,d\tau$ converge absolutamente y $\lim_{\tau\to\infty} e^{\mA\tau}\mB\mB^\tr e^{\mA^\tr\tau} = \vzero$. Integrando la derivada exacta del producto se obtiene
+\[
+    \mA\mWc + \mWc\mA^\tr = \int_0^\infty \frac{d}{d\tau}\bigl(e^{\mA\tau}\mB\mB^\tr e^{\mA^\tr\tau}\bigr)\,d\tau
+    = \Bigl[e^{\mA\tau}\mB\mB^\tr e^{\mA^\tr\tau}\Bigr]_0^\infty = -\mB\mB^\tr,
+\]
+verificando la primera ecuación de~\eqref{eq:lyapunov_eqs}. Para la unicidad, si $\mathbf{X}_1,\mathbf{X}_2\in\Rnn$ son dos soluciones, su diferencia $\boldsymbol{\Delta} = \mathbf{X}_1 - \mathbf{X}_2$ satisface $\mA\boldsymbol{\Delta} + \boldsymbol{\Delta}\mA^\tr = \vzero$. Por tanto $\frac{d}{d\tau}(e^{\mA\tau}\boldsymbol{\Delta} e^{\mA^\tr\tau}) = e^{\mA\tau}(\mA\boldsymbol{\Delta}+\boldsymbol{\Delta}\mA^\tr)e^{\mA^\tr\tau} = \vzero$, de modo que la función $e^{\mA\tau}\boldsymbol{\Delta} e^{\mA^\tr\tau}$ es constante e igual a $\boldsymbol{\Delta}$; tomando el límite $\tau\to\infty$ y usando $\|e^{\mA\tau}\|\to 0$ se concluye $\boldsymbol{\Delta} = \vzero$. Asimismo, $\mathbf{v}^\tr\mWc\mathbf{v}=0 \iff \mathbf{v}^\tr e^{\mA\tau}\mB=\vzero^\tr\;\forall\tau\ge 0 \iff \mathbf{v}^\tr\calC=\vzero^\tr$, luego $\mWc\succ 0 \iff (\mA,\mB)$ es controlable. El enunciado dual para $\mWo$ se obtiene sustituyendo $(\mA,\mB)\mapsto(\mA^\tr,\mC^\tr)$.
+\end{proof}
+
+\begin{remark}[Advertencia sobre plantas no Hurwitz]
+Si $\mA$ posee al menos un autovalor con $\reop(\lambda)\ge 0$ que es \emph{excitado} por $\mB$ (resp., \emph{observado} por $\mC$), la integral impropia que define $\mWc$ (resp., $\mWo$) diverge y cualquier solución algebraica formal de~\eqref{eq:lyapunov_eqs} —aun cuando exista por satisfacerse $\lambda_i+\lambda_j\neq 0\;\forall i,j$— deja de ser semidefinida positiva y \emph{no} constituye un Gramiano. En el caso particular en que el modo con $\reop(\lambda)\ge 0$ está completamente desacoplado de $\mB$ (como sucede en la Planta~4 del Capítulo~\ref{chap:computational_validation}), la solución formal de la ecuación de Lyapunov para $\mWc$ puede resultar semidefinida positiva singular, pero la hipótesis Hurwitz de unicidad y convergencia global sigue violándose (y en la Planta~4, $\mWo$ diverge). Por consiguiente, para sistemas no Hurwitz debe emplearse exclusivamente el Gramiano de horizonte finito~\eqref{eq:gram_finite} (evaluado numéricamente mediante la fórmula exacta de Van~Loan).
+\end{remark}
+
+\begin{corollary}[Principio de dualidad de Kalman~\cite{kalman1960}]
+\label{cor:duality}
+El par $(\mA,\mB)$ es controlable (respectivamente, estabilizable) si y solo si el par dual $(\mA^\tr,\mB^\tr)$ es observable (respectivamente, detectable). Análogamente, $(\mA,\mC)$ es observable (detectable) si y solo si $(\mA^\tr,\mC^\tr)$ es controlable (estabilizable).
+\end{corollary}
+
+\begin{proof}
+De~\eqref{eq:kalman_matrices} se observa directamente la identidad de transposición $\calO(\mA^\tr,\mB^\tr) = \calC(\mA,\mB)^\tr$, de modo que $\rankop\calO(\mA^\tr,\mB^\tr) = \rankop\calC(\mA,\mB)$. De igual modo, en~\eqref{eq:pbh_ctrl}--\eqref{eq:pbh_obs}, $\spec(\mA^\tr) = \spec(\mA)$ y
+\[
+    \rankop\begin{bmatrix}\lambda\mI_n - \mA^\tr \\ \mB^\tr\end{bmatrix}
+    = \rankop\left(\begin{bmatrix}\lambda\mI_n - \mA & \mB\end{bmatrix}^\tr\right)
+    = \rankop\begin{bmatrix}\lambda\mI_n - \mA & \mB\end{bmatrix} \qquad \forall\lambda\in\spec(\mA).
+\]
+La misma igualdad de rangos para $\reop(\lambda)\ge 0$ demuestra la dualidad entre estabilizabilidad y detectabilidad.
+\end{proof}
